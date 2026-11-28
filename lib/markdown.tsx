@@ -1,5 +1,8 @@
 import React from "react";
 import { CopyButton } from "@/components/CopyButton";
+import { RunCode } from "@/components/RunCode";
+
+const RUNNABLE = new Set(["python", "py", "python3", "javascript", "js"]);
 
 function inline(text: string, keyPrefix = "i"): React.ReactNode[] {
   const nodes: React.ReactNode[] = [];
@@ -154,7 +157,10 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
     <div className="code-block">
       <div className="code-head">
         <span>{lang}</span>
-        <CopyButton text={code} />
+        <div className="code-actions">
+          {RUNNABLE.has(lang) && <RunCode code={code} lang={lang} />}
+          <CopyButton text={code} />
+        </div>
       </div>
       <pre>
         <code>{code}</code>

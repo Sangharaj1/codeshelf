@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
+import { ProgressTools } from "@/components/ProgressTools";
 
 export const metadata: Metadata = {
   title: {
@@ -32,12 +33,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 Open study material for anyone learning to build software.
               </p>
             </div>
-            <nav className="footer-links" aria-label="Footer">
-              <Link href="/courses">All courses</Link>
-              <Link href="/courses?level=Beginner">Start here</Link>
-              <Link href="/courses/sql">Databases</Link>
-              <Link href="/courses/dsa">Algorithms</Link>
-            </nav>
+            <div className="footer-side">
+              <ProgressTools />
+              <nav className="footer-links" aria-label="Footer">
+                <Link href="/courses">All courses</Link>
+                <Link href="/courses?level=Beginner">Start here</Link>
+                <Link href="/courses/sql">Databases</Link>
+                <Link href="/courses/dsa">Algorithms</Link>
+              </nav>
+            </div>
           </div>
         </footer>
       </body>

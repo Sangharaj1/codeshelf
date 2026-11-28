@@ -5,7 +5,11 @@ import { Markdown } from "@/lib/markdown";
 import { LessonSidebar } from "@/components/LessonSidebar";
 import { LessonComplete } from "@/components/LessonComplete";
 import { LessonVisit } from "@/components/LessonVisit";
+import { ExerciseHelp } from "@/components/ExerciseHelp";
+import { LessonQuiz } from "@/components/LessonQuiz";
 import { courses, getLesson } from "@/lib/courses";
+import { getQuiz } from "@/lib/quiz";
+import { nextCourseOf, prerequisitesOf } from "@/lib/sequence";
 
 export function generateStaticParams() {
   return courses.flatMap((course) =>
@@ -44,6 +48,9 @@ export default async function LessonPage({
   const previous = index > 0 ? course.lessons[index - 1] : null;
   const next =
     index < course.lessons.length - 1 ? course.lessons[index + 1] : null;
+  const quiz = getQuiz(course.slug, lesson.slug);
+  const nextCourse = nextCourseOf(course.slug);
+  const before = prerequisitesOf(course.slug);
 
   return (
     <main className="shell lesson-shell">
@@ -61,6 +68,35 @@ export default async function LessonPage({
         </header>
 
         <Markdown source={lesson.content} />
+
+        <ExerciseHelp courseSlug={course.slug} lessonSlug={lesson.slug} />
+
+        {quiz.length > 0 && <LessonQuiz questions={quiz} />}
+
+        {!next && (nextCourse || before.length > 0) && (
+          <div className="course-step">
+            {nextCourse && (
+              <Link
+                href={`/courses/${nextCourse.slug}`}
+                className="step-next"
+              >
+                <small>Course finished — the next step</small>
+                <strong>{nextCourse.title} →</strong>
+              </Link>
+            )}
+            {before.length > 0 && (
+              <p className="step-before">
+                Before this course:{" "}
+                {before.map((item, position) => (
+                  <span key={item.slug}>
+                    {position > 0 && ", "}
+                    <Link href={`/courses/${item.slug}`}>{item.title}</Link>
+                  </span>
+                ))}
+              </p>
+            )}
+          </div>
+        )}
 
         <footer className="lesson-foot">
           <div>

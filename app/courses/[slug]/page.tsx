@@ -9,6 +9,7 @@ import {
   getCourse,
 } from "@/lib/courses";
 import { plural } from "@/lib/text";
+import { nextCourseOf, prerequisitesOf } from "@/lib/sequence";
 
 export function generateStaticParams() {
   return courses.map((course) => ({ slug: course.slug }));
@@ -39,6 +40,8 @@ export default async function CoursePage({
   if (!course) notFound();
 
   const minutes = courseMinutes(course);
+  const nextCourse = nextCourseOf(course.slug);
+  const before = prerequisitesOf(course.slug);
   const related = courses
     .filter(
       (item) => item.category === course.category && item.slug !== course.slug,
@@ -131,7 +134,32 @@ export default async function CoursePage({
             >
               Start lesson 1
             </Link>
+            {nextCourse && (
+              <Link
+                href={`/courses/${nextCourse.slug}`}
+                className="btn btn-ghost"
+                style={{ marginTop: 10, width: "100%" }}
+              >
+                Next course: {nextCourse.title} →
+              </Link>
+            )}
           </div>
+
+          {before.length > 0 && (
+            <div className="panel">
+              <h2>Before this course</h2>
+              <ul className="outcomes">
+                {before.map((item) => (
+                  <li key={item.slug}>
+                    <span className="check" aria-hidden="true">
+                      ·
+                    </span>
+                    <Link href={`/courses/${item.slug}`}>{item.title}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {related.length > 0 && (
             <div className="panel">
