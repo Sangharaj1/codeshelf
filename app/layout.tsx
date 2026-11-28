@@ -1,0 +1,41 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import "./globals.css";
+import { SiteHeader } from "@/components/SiteHeader";
+
+export const metadata: Metadata = {
+  title: {
+    default: "CodeShelf — Self-paced technical courses",
+    template: "%s · CodeShelf",
+  },
+  description:
+    "A free, structured library of programming languages, web development, computer science and database courses. Study at your own pace with notes, examples and exercises.",
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <SiteHeader />
+        {children}
+        <footer className="site-footer">
+          <div className="shell footer-inner">
+            <div>
+              <p className="footer-brand">CodeShelf</p>
+              <p className="footer-note">
+                Open study material for anyone learning to build software.
+              </p>
+            </div>
+            <nav className="footer-links" aria-label="Footer">
+              <Link href="/courses">All courses</Link>
+              <Link href="/courses?level=Beginner">Start here</Link>
+              <Link href="/courses/sql">Databases</Link>
+              <Link href="/courses/dsa">Algorithms</Link>
+            </nav>
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}
