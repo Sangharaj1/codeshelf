@@ -998,6 +998,7 @@ p {
 
 .lesson-main {
   max-width: 760px;
+  min-width: 0;
 }
 
 .lesson-head {
@@ -1284,7 +1285,7 @@ p {
   }
 
   .lesson-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 30px;
   }
 
