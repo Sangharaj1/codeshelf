@@ -22,11 +22,22 @@ export const courseSequence: Record<string, { before?: string[]; next?: string }
     rust: { before: ["cpp"], next: "go" },
     go: { before: ["rust"] },
     java: { next: "kotlin" },
-    kotlin: { before: ["java"] },
+    kotlin: { before: ["java"], next: "android" },
+    android: { before: ["kotlin"] },
     csharp: {},
     php: { next: "sql" },
     ruby: {},
     swift: {},
+    "dbms-theory": { before: ["sql"], next: "system-design" },
+    "operating-systems": { before: ["linux-bash"], next: "networks" },
+    networks: { before: ["operating-systems"], next: "system-design" },
+    "system-design": { before: ["networks", "dbms-theory"] },
+    oop: { before: ["java"], next: "dbms-theory" },
+    docker: { before: ["linux-bash"], next: "projects" },
+    "numpy-pandas": { before: ["python"], next: "statistics" },
+    statistics: { before: ["numpy-pandas"], next: "machine-learning" },
+    "machine-learning": { before: ["statistics"], next: "projects" },
+    projects: { before: ["html-css", "docker"] },
   };
 
 export function prerequisitesOf(slug: string): Course[] {

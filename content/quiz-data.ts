@@ -413,4 +413,219 @@ export const quizData: Record<string, string[]> = {
     "Why annotate `JSON.parse` output as `unknown`?|It is required|`JSON.parse` returns any, which silences checks|For performance|To allow mutation|1|`unknown` forces validation before the value is used.",
     "What should happen when the shape is wrong?|Return an empty array silently|Throw or return an error|Cast it|Log and continue|1|Failing loudly stops corrupt data from spreading through the app.",
   ],
+  "dbms-theory/relational-model": [
+    "What does a foreign key enforce?|Uniqueness across the whole table|Referential integrity to an existing parent row|That the column is not null|That values are sorted|1|A foreign key requires each value to match an existing parent key or be NULL.",
+    "Why does `WHERE returned_at = NULL` return no rows?|NULL equals nothing, so the comparison is UNKNOWN|The column is empty|It needs a cast to date|NULL is stored as 0|0|Comparisons with NULL evaluate to UNKNOWN, which WHERE treats as false. Use `IS NULL`.",
+    "What key does a junction table usually declare?|A composite primary key of both foreign keys|Only a surrogate id|No key at all|A unique index on one side|0|The pair is unique, which prevents duplicate relationships.",
+  ],
+  "dbms-theory/normalization": [
+    "Which anomaly does normalisation mainly prevent?|The same fact stored in several rows and disagreeing|Slow queries|Missing indexes|Concurrent writes|0|Redundancy is what lets two rows disagree about one fact.",
+    "A table in 2NF but where `customer_name` depends on `customer_id` is violating...|1NF|2NF|3NF|BCNF|2|That is a transitive dependency: a non-key column depending on another non-key column.",
+    "When is denormalisation reasonable?|For read-heavy aggregates and historical snapshots|Whenever joins are slow|As the default design|Only in NoSQL|0|You trade write correctness for read speed deliberately, keeping one source of truth.",
+  ],
+  "dbms-theory/transactions-acid": [
+    "Which property makes a half-finished transfer invisible after a crash?|Atomicity|Consistency|Isolation|Durability|0|The write-ahead log plus undo records make the whole transaction roll back.",
+    "Which anomaly does read committed still allow?|Dirty reads|Non-repeatable reads|Lost updates of committed data|Uncommitted rows|1|Read committed only guarantees you never see uncommitted rows.",
+    "What should application code do on `could not serialize access`?|Retry the whole transaction|Ignore it|Commit anyway|Lower the isolation level mid-transaction|0|The database aborted one transaction to keep the guarantee; retrying is the expected path.",
+  ],
+  "dbms-theory/storage-and-indexes": [
+    "Why is a composite index `(user_id, created_at)` unusable for `WHERE created_at > ?`?|The leftmost column is missing, so the tree cannot be searched by the second column|It is too large|Timestamps cannot be indexed|It needs INCLUDE|0|Composite B+ trees are ordered by the first column first.",
+    "What does a covering index allow?|Answering the query from the index without reading the table|Skipping the WHERE clause|Writing without a transaction|Dropping the primary key|0|An index-only scan reads the index entries alone.",
+    "What does a Seq Scan on a large table usually indicate?|A missing or unusable index for that predicate|A corrupt table|A full disk|A missing foreign key|0|The planner decided scanning is cheaper, often because no index matches the filter.",
+  ],
+  "operating-systems/processes-and-threads": [
+    "What do threads in one process share?|The address space and open file descriptors|Their stacks|Their registers|Their program counters|0|Each thread has its own stack and registers but shares memory and files.",
+    "Which call replaces the current program image?|fork|exec|waitpid|clone|1|`exec` loads a new program into the existing process.",
+    "Why is a process switch more expensive than a thread switch?|Page tables and TLB entries change|Threads are not scheduled by the kernel|Processes use more registers|It always writes to disk|0|Switching address space invalidates cached translations.",
+  ],
+  "operating-systems/scheduling": [
+    "Which policy has the lowest average waiting time when burst lengths are known?|FCFS|Shortest job first|Round robin|Priority|1|Running the shortest job first minimises the time everyone else waits.",
+    "What does aging fix?|Starvation of low-priority tasks|The convoy effect|Context switch overhead|Page faults|0|Raising a waiting task's priority over time guarantees it eventually runs.",
+    "What does Linux CFS use to pick the next task?|Virtual runtime|Arrival order only|Memory usage|Thread count|0|The task with the smallest weighted runtime runs next.",
+  ],
+  "operating-systems/memory-and-paging": [
+    "What does the TLB cache?|Recent virtual-to-physical translations|Recently opened files|Page contents|Process ids|0|It avoids walking the page table for every access.",
+    "What happens on a page fault for a mapped but non-resident page?|The kernel loads the page and restarts the instruction|The process is killed|The page table is discarded|The CPU retries without the kernel|0|The fault is handled, the mapping updated, then the instruction re-executes.",
+    "What is thrashing?|Spending more time paging than executing|Running out of disk space|Too many threads|A memory lock deadlock|0|The working sets exceed RAM, so pages are constantly evicted and reloaded.",
+  ],
+  "operating-systems/deadlock-and-io": [
+    "Which condition does a global lock order break?|Mutual exclusion|Circular wait|No preemption|Hold and wait|1|If every thread acquires locks in the same order, no cycle can form.",
+    "How many Coffman conditions must hold for a deadlock?|One|Two|All four|At least three|2|Mutual exclusion, hold and wait, no preemption and circular wait together.",
+    "What does epoll give a server?|Readiness notifications for many descriptors at once|A faster disk cache|A filesystem|Priority scheduling|0|One thread can wait on thousands of sockets without polling each one.",
+  ],
+  "networks/how-requests-travel": [
+    "What does DNS return for a hostname?|An IP address|A MAC address|A port number|A TLS certificate|0|A and AAAA records map the name to an address.",
+    "Which port does HTTPS use by default?|80|443|8080|22|1|TLS on 443; plain HTTP is 80.",
+    "How many round trips does the TCP handshake take before data flows?|Zero|One|Two|Three|1|SYN, SYN-ACK, ACK is one full round trip.",
+  ],
+  "networks/http-and-tls": [
+    "Which status code means not authenticated?|401|403|404|500|0|401 asks the client to authenticate; 403 means authenticated but not allowed.",
+    "What does idempotent mean?|Repeating the request has the same effect as one call|The request has no side effects|The response has no body|The request must use JSON|0|Safe means no side effects; idempotent means repeatable with the same result.",
+    "What is the public-key part of TLS used for?|Agreeing on a symmetric session key|Encrypting every packet|Compressing headers|Caching responses|1|Symmetric keys do the bulk encryption once both sides derive them.",
+  ],
+  "networks/tcp-vs-udp": [
+    "Which protocol preserves message boundaries for the application?|TCP|UDP|Both|Neither|1|UDP delivers one datagram per send; TCP is an undelimited byte stream.",
+    "What is head-of-line blocking?|A lost segment stalls every later byte on the connection|A full queue|A DNS timeout|An expired certificate|0|TCP delivers in order, so later data waits for the retransmission.",
+    "Why is QUIC built on UDP?|It gets per-stream reliability without TCP's shared ordering|UDP is encrypted by default|To avoid port numbers|TCP is deprecated|0|QUIC implements its own reliability and congestion control in userspace.",
+  ],
+  "networks/debugging-networks": [
+    "`Connection refused` usually means...|The host is up but nothing listens on that port|DNS failed|The certificate expired|A firewall dropped the packet|0|A timeout suggests a firewall; a refusal is an active RST from the host.",
+    "Which command tests only the TCP handshake to a port?|ping|nc -vz host 443|dig host|traceroute host|1|It connects and closes without sending application data.",
+    "Who returns a 504 Gateway Timeout?|The upstream application|The proxy or gateway|The DNS resolver|The browser|1|The gateway waited for the upstream and gave up.",
+  ],
+  "oop/classes-and-objects": [
+    "What is a constructor responsible for?|Leaving the object in a valid state|Printing the object|Freeing memory|Declaring the class|0|Validation in the constructor is what makes invariants hold from the first moment.",
+    "Why is a mutable class attribute risky?|Every instance shares it|It cannot be read|It is slower|It breaks inheritance|0|`items = []` on the class is one list for every object.",
+    "When are two Python objects equal with `==`?|When `__eq__` says so|When they share an id|When their types match|Always|0|`is` compares identity; `==` calls your equality definition.",
+  ],
+  "oop/encapsulation-and-invariants": [
+    "What is an invariant?|A property that must always hold for a valid object|A field that never changes|A method returning a copy|A private constructor|0|Methods are written so the invariant cannot be broken from outside.",
+    "Why is a getter plus setter not encapsulation?|It exposes the field without enforcing a rule|It is slower|It breaks inheritance|It requires a dataclass|0|Encapsulation is exposing behaviour and protecting state, not wrapping a field.",
+    "Why are immutable value objects easier to share?|They cannot change under a reader, and they hash safely|They use less memory|They avoid inheritance|They are faster to build|0|Frozen objects are thread-safe and valid dictionary keys.",
+  ],
+  "oop/inheritance-and-polymorphism": [
+    "What does polymorphism let you do?|Call the same method on different types and get each type's behaviour|Inherit fields without overriding|Convert types at runtime|Skip interfaces|0|The caller depends on the operation, not the concrete class.",
+    "Why does `Square extends Rectangle` break LSP?|Overriding the width setter breaks Rectangle's area contract|Squares are not shapes|It uses too much memory|It cannot be instantiated|0|Code written against Rectangle gets the wrong area from a Square.",
+    "When is an interface the better choice?|When unrelated types must satisfy the same contract|When subclasses share fields|When you need shared code|When there is one implementation|0|An abstract class is for shared identity and code; an interface is a contract.",
+  ],
+  "oop/composition-and-solid": [
+    "What does composition mean here?|Holding a collaborator instead of inheriting from it|Extending a base class|Using multiple inheritance|Copying methods between classes|0|The object has a dependency, so it can be swapped and faked.",
+    "Which principle says to depend on abstractions?|Dependency inversion|Single responsibility|Liskov substitution|Interface segregation|0|High-level policy should not import a concrete database driver.",
+    "What is the cost of an interface with one implementation?|An extra indirection that buys nothing|Slower runtime dispatch only|More memory at runtime|None at all|0|Additions should earn their place; a test double does not count as an interface.",
+  ],
+  "system-design/scaling-basics": [
+    "What must a service eliminate to scale horizontally?|In-process state|Its database|Its load balancer|HTTP|0|Sessions, uploads and caches move to shared storage so any instance can serve.",
+    "Why are sticky sessions dangerous during a deploy?|Users pinned to a replaced instance lose their session|They double bandwidth|They break TLS|They prevent caching|0|The instance disappears and its memory with it.",
+    "What typically breaks first when app instances multiply?|Database connections|DNS|The CDN|The load balancer|0|Each instance opens its own pool, multiplying connections.",
+  ],
+  "system-design/caching": [
+    "In cache-aside, what happens after a write?|Update the database, then delete the cache key|Delete the key, then write the database|Write only the cache|Nothing|0|Deleting after the write avoids caching an older value.",
+    "What is a cache stampede?|Many requests miss the same expired key simultaneously|A full cache|A slow index|A DNS failure|0|They all hit the database at once.",
+    "Why add jitter to TTLs?|So keys do not all expire in the same second|To use less memory|To speed up writes|To avoid encryption|0|Spreading expiry smooths the load.",
+  ],
+  "system-design/queues-and-async": [
+    "What delivery guarantee do most queues provide?|At least once|Exactly once|At most once|Guaranteed order|0|Duplicates are possible, so consumers must be idempotent.",
+    "How do you make a consumer safe against duplicates?|Record processed keys and skip repeats|Add more workers|Raise the timeout|Use UDP|0|Idempotency is what turns at-least-once into effectively-once.",
+    "What is a dead-letter queue for?|Messages that repeatedly failed|Deleted rows|Static files|Cached responses|0|It preserves failures for inspection instead of retrying forever.",
+  ],
+  "system-design/databases-at-scale": [
+    "What does replication lag cause?|A read replica returning older data|Lost writes|Duplicate keys|Deadlocks|0|A user can read their own stale profile right after writing.",
+    "What makes a good shard key?|Present in most queries and evenly distributed|Always the primary key|A timestamp|A boolean flag|0|A poor key creates hotspots or cross-shard queries.",
+    "What does CAP force during a partition?|A choice between consistency and availability|A choice between SQL and NoSQL|A choice between speed and storage|Nothing|0|It describes behaviour during a partition, not normal operation.",
+  ],
+  "docker/images-and-containers": [
+    "What is a container?|A process isolated by namespaces and limited by cgroups|A small virtual machine|A filesystem snapshot|A Dockerfile|0|It shares the host kernel and only appears to have its own machine.",
+    "Why does data written to a container vanish when it is removed?|It lived in the container's writable layer|Docker deletes volumes|The image was read-only|It was cached in a layer|0|Only volumes and bind mounts survive container deletion.",
+    "What does `-p 3000:3000` do?|Publishes container port 3000 on host port 3000|Sets the working directory|Mounts a volume|Sets an environment variable|0|The left side is the host, the right side the container.",
+  ],
+  "docker/dockerfile": [
+    "Why copy the manifest before the source?|Dependency installation stays cached when only source changes|It makes the image smaller|It runs as non-root|It enables healthchecks|1|Layer cache invalidation starts at the first changed instruction.",
+    "What does a multi-stage build give you?|A runtime image without compilers and dev dependencies|Faster networking|A writable filesystem|Automatic secrets|0|Only the artefacts are copied into the final stage.",
+    "What does `USER app` do?|Runs the container process as an unprivileged user|Creates a home directory|Copies files into the image|Sets the entrypoint|0|Root inside a container is still root against the host kernel.",
+  ],
+  "docker/compose": [
+    "How does the API reach the database service `db`?|By the service name, resolved in the Compose network|Through localhost:5432|Through a container IP env var|Through the host DNS|0|Each service name is a DNS name inside the Compose network.",
+    "What does `condition: service_healthy` need to work?|A healthcheck on that service|A published port|A named volume|A build context|0|Without a healthcheck Compose only knows the container started.",
+    "What does `docker compose down -v` remove that `down` does not?|Named volumes and their data|The images|The compose file|The network|0|`down` stops and removes containers plus the network; `-v` also deletes volumes.",
+  ],
+  "docker/deploy-and-secrets": [
+    "Why avoid deploying the `latest` tag?|It can be repointed, so rollback is ambiguous|It is slower|It cannot be pushed|It disables healthchecks|0|A commit SHA or version tag identifies exactly what runs.",
+    "Where should production configuration live?|Environment variables or secret stores at runtime|Inside the image layers|In the Dockerfile|In a committed .env|0|The same image must run unchanged in every environment.",
+    "What is a readiness check for?|Deciding whether traffic should reach the instance|Restarting a wedged process|Measuring CPU usage|Building the image|0|Liveness restarts; readiness routes traffic.",
+  ],
+  "android/kotlin-for-android": [
+    "What does `?.` do?|Calls the member only when the receiver is not null|Throws on null|Converts to non-null|Casts the type|0|It is the safe-call operator; `!!` is the unsafe one.",
+    "What does a `data class` generate?|equals, hashCode, toString and copy|Getters and setters|A main method|A companion object|0|Value semantics come for free, which Compose relies on.",
+    "What does `when` over a sealed interface guarantee?|Exhaustiveness checked at compile time|Faster runtime dispatch|Null safety|Automatic serialisation|0|A missing branch is a compile error, not a runtime surprise.",
+  ],
+  "android/android-anatomy": [
+    "What marks the launcher activity?|An intent-filter with MAIN and LAUNCHER|The Gradle versionName|A string resource|A ViewModel|0|That pair is what puts the icon on the home screen.",
+    "What happens to an activity on rotation?|It is destroyed and recreated|Nothing changes|It only pauses|The process restarts|0|Configuration changes recreate the activity unless you opt out.",
+    "Where should user-visible strings live?|res/values/strings.xml|Inline Kotlin|The manifest|Gradle|0|Resources are how translation and variants work.",
+  ],
+  "android/compose-ui": [
+    "Why is `remember` needed?|Recomposition re-runs the function and would reset the value|Compose caches composables|It makes state observable|It persists to disk|0|`rememberSaveable` additionally survives rotation.",
+    "What happens when you write to a `mutableIntStateOf`?|Composables that read it recompose|The app restarts|The value is written to disk|Nothing until reload|0|State writes invalidate exactly the readers.",
+    "Why prefer `LazyColumn` over a `Column` in a scroll box?|It only composes visible items|It is simpler|It supports text|It avoids state|0|A Column builds every child, visible or not.",
+  ],
+  "android/state-and-navigation": [
+    "What survives a configuration change?|The ViewModel|A local variable|An activity field|A non-remembered composable value|0|ViewModels outlive the activity instance.",
+    "Why pass callbacks instead of the NavController?|Screens stay previewable and testable|It compiles faster|It removes routes|It avoids state|0|A screen that only receives callbacks has no navigation dependency.",
+    "What shape should UI state take?|One immutable data class|Several mutable vars|A boolean per widget|Nullable everything|0|A single state object makes transitions explicit and testable.",
+  ],
+  "numpy-pandas/numpy-arrays": [
+    "What does a slice of a NumPy array return?|A view onto the same memory|A deep copy|A Python list|A new dtype|0|Mutating the slice mutates the original; use `.copy()` to separate them.",
+    "What does broadcasting do?|Stretches size-1 dimensions so shapes align|Copies the array|Changes the dtype|Sorts values|0|It lets a row vector or scalar apply across a matrix.",
+    "What does `arr.sum(axis=0)` return?|One value per column|One value per row|A single scalar|A sorted array|0|The axis you name is the one being collapsed.",
+  ],
+  "numpy-pandas/pandas-basics": [
+    "What is the risk of chained assignment?|It edits a temporary copy and the change is lost|A syntax error|A dtype conversion|A slower frame|0|Assign in one step with `.loc[mask, column] =`.",
+    "Why does a numeric column become float64?|It contains NaN|It has many digits|It has a header|It has duplicates|0|NaN is a float, so the column is promoted.",
+    "What does `df[\"level\"].isin([\"beginner\"])` return?|A boolean mask|A filtered frame|A list|A count|0|Pass the mask back into `df[...]` to filter rows.",
+  ],
+  "numpy-pandas/grouping-and-joins": [
+    "What does `groupby` return before aggregation?|A grouped object that needs an aggregation|A DataFrame|A Series|A pivot table|0|Nothing is computed until you ask for a summary.",
+    "What does `validate=\"many_to_one\"` catch?|Duplicate keys on the right table|Missing columns|Wrong dtypes|Null values|0|It raises instead of silently duplicating rows.",
+    "Why can a merge produce more rows than the left frame?|The join key is not unique on the right side|The frames are large|The index is unsorted|The dtypes differ|0|Check duplicates before joining.",
+  ],
+  "numpy-pandas/cleaning-and-analysis": [
+    "What does `errors=\"coerce\"` do?|Turns unparseable values into NaN|Raises an error|Drops the row|Fills with zero|0|It keeps the import going and makes the damage visible.",
+    "Why add assertions after cleaning?|A silent mistake becomes a crash at import time|It runs faster|It removes NaN|It types the frame|0|Three assertions beat an hour of debugging a chart.",
+    "What does `resample(\"MS\")` do?|Groups by month start on a datetime index|Sorts by month|Converts dates to strings|Pivots the table|0|It needs a DatetimeIndex to work.",
+  ],
+  "statistics/describing-data": [
+    "When is the median better than the mean?|When the data is skewed or has outliers|When data is normal|When n is large|Always|0|The mean is dragged by extreme values; the median is not.",
+    "What does the 1.5 × IQR rule flag?|Potential outliers|The median|The mode|The standard error|0|It is where box-plot whiskers end.",
+    "What does a p95 latency of 400 ms mean?|95% of requests were faster than 400 ms|The average was 400 ms|The slowest request was 400 ms|5% of requests failed|0|Percentiles describe the tail, which averages hide.",
+  ],
+  "statistics/sampling-and-clt": [
+    "Quadrupling the sample size does what to the standard error?|Halves it|Quarters it|Doubles it|Leaves it unchanged|0|SE = σ/√n, and √4 = 2.",
+    "What does a 95% confidence interval mean?|95% of intervals built this way contain the true value|A 95% chance the true value is inside this interval|95% of the sample is in the range|The estimate is 95% accurate|0|The interval varies between studies; the true value does not.",
+    "What fixes a biased sample?|Nothing — change the sampling design|A larger sample|A wider interval|A lower alpha|0|Bias does not shrink with n.",
+  ],
+  "statistics/hypothesis-tests": [
+    "What is a p-value?|The probability of data this extreme if H0 is true|The probability H0 is true|The probability you are wrong|The effect size|0|It is a statement about the data under the null hypothesis.",
+    "What is a Type I error?|Rejecting a true null hypothesis|Failing to reject a false null|Choosing the wrong test|Drawing a biased sample|0|Its rate is alpha, the false-positive rate.",
+    "Why does a significant 0.1% difference still need judgement?|Significance is not effect size|It is not significant|The test was wrong|It needs more data|0|With enough data, trivial differences become detectable.",
+  ],
+  "statistics/correlation-and-regression": [
+    "What does r = 0 tell you?|There is no linear relationship|There is no relationship at all|The variables are independent|The data is normal|0|A perfect U-shape can have r near zero — plot it.",
+    "What causes Simpson's paradox?|A grouping variable with unequal group sizes|Small samples|Rounding|Non-normal data|0|A trend can reverse when groups are pooled.",
+    "What does R² = 0.12 mean?|The model explains 12% of the variance|The model is 12% accurate|The slope is 0.12|12% of rows are mislabelled|0|The line is barely better than predicting the mean.",
+  ],
+  "machine-learning/what-ml-is": [
+    "What distinguishes supervised learning?|Labelled examples|Unlabelled data|Reward signals|Hand-written rules|0|The label is what the model learns to predict.",
+    "Why hold out a test set?|To measure performance on data the model has never seen|To train faster|To avoid writing rules|To balance classes|0|Training scores measure memorisation.",
+    "What is a baseline for?|A trivial score any model must beat|A random seed|A regularisation term|A feature|0|Without one, an impressive number may be meaningless.",
+  ],
+  "machine-learning/regression": [
+    "What does mean squared error punish most?|Large errors|Small errors|Outliers not at all|Categorical labels|0|Squaring makes big misses dominate the loss.",
+    "What happens when the learning rate is too large?|The loss oscillates or diverges|Training stops early|The gradient vanishes|The model underfits|0|The step overshoots the minimum repeatedly.",
+    "What does L1 regularisation tend to do?|Push some weights to exactly zero|Smooth every weight|Drop rows randomly|Raise the learning rate|0|The absolute penalty makes lasso a feature selector.",
+  ],
+  "machine-learning/classification": [
+    "What does precision measure?|How many of the flagged items were real|How many real items were caught|Overall correctness|The base rate|0|Recall is the complement question: how many real items did you catch.",
+    "Why is accuracy misleading with 1% positives?|Predicting the majority class alone scores 99%|Accuracy needs more data|It ignores the threshold|It is unstable|0|Use precision, recall and the confusion matrix.",
+    "Lowering the decision threshold does what?|Raises recall and lowers precision|Raises both|Lowers both|Changes nothing|0|More items are flagged, so you catch more and false-alarm more.",
+  ],
+  "machine-learning/overfitting-and-evaluation": [
+    "What is the classic sign of overfitting?|Training error much lower than validation error|Both errors high|Both errors low|Validation error falling steadily|0|A wide gap means memorisation.",
+    "What is preprocessing leakage?|Fitting a transform on data that includes the test set|Using the wrong dtype|Scaling too slowly|Forgetting a column|0|Fit on the training fold only, then apply.",
+    "Why use k-fold cross-validation?|A more stable estimate than one split|Faster training|Fewer features|Stronger regularisation|0|Report the mean and the spread across folds.",
+  ],
+  "projects/scoping-a-project": [
+    "What is the core loop?|The one path a user must complete for the app to be useful|The main menu|The deploy pipeline|The design system|0|Everything not on the loop is a candidate to cut.",
+    "Why write an out-of-scope list?|It protects the schedule and explains your decisions|Git requires it|It improves performance|It replaces tests|0|It also becomes interview material.",
+    "What does an acceptance criterion do?|Defines when a story is done|Chooses the framework|Names the database|Schedules the deploy|0|Without it, done is a feeling.",
+  ],
+  "projects/building-it": [
+    "What is a walking skeleton?|A deployed app rendering one real page|A design mockup|A test suite|A database schema|0|It proves the whole path works before features pile up.",
+    "What belongs in the first milestone?|Deploying something trivial|Every feature|All the styling|Full test coverage|0|Deploying early makes deployment routine.",
+    "Why separate data access from rendering?|So components can be tested and reused|Faster builds|To avoid TypeScript|Smaller bundle|0|A component that fetches and renders cannot be reused or tested easily.",
+  ],
+  "projects/shipping-and-writing-up": [
+    "How should the README open?|One sentence on what it does and for whom|The licence|Install instructions|An architecture diagram|0|Most reviewers read the first paragraph and the screenshot.",
+    "What makes a case study credible?|Decisions with rejected alternatives and the hardest bug|A feature list|The line count|The stack|0|It shows how you think, which a feature list cannot.",
+    "Why deploy during the polish milestone?|Problems surface while there is still time to fix them|It is faster|It improves SEO|It avoids tests|0|The first deploy always reveals a missing env var.",
+  ],
 };

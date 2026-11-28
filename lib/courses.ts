@@ -20,6 +20,17 @@ import { sql } from "@/content/sql";
 import { dsa } from "@/content/dsa";
 import { git } from "@/content/git";
 import { linuxBash } from "@/content/linux-bash";
+import { dbmsTheory } from "@/content/dbms-theory";
+import { operatingSystems } from "@/content/operating-systems";
+import { networks } from "@/content/networks";
+import { oop } from "@/content/oop";
+import { systemDesign } from "@/content/system-design";
+import { docker } from "@/content/docker";
+import { android } from "@/content/android";
+import { numpyPandas } from "@/content/numpy-pandas";
+import { statistics } from "@/content/statistics";
+import { machineLearning } from "@/content/machine-learning";
+import { projects } from "@/content/projects";
 
 export const courses: Course[] = [
   python,
@@ -42,6 +53,17 @@ export const courses: Course[] = [
   dsa,
   git,
   linuxBash,
+  dbmsTheory,
+  operatingSystems,
+  networks,
+  oop,
+  systemDesign,
+  docker,
+  android,
+  numpyPandas,
+  statistics,
+  machineLearning,
+  projects,
 ];
 
 export const categories: {
@@ -52,22 +74,22 @@ export const categories: {
   {
     name: "Programming Languages",
     icon: "{ }",
-    blurb: "Syntax, types and idioms across thirteen languages.",
+    blurb: "Syntax, types and idioms across fourteen languages.",
   },
   {
     name: "Web Development",
     icon: "</>",
-    blurb: "HTML, CSS, React, Node and the request/response cycle.",
+    blurb: "HTML, CSS, React, Node and shipping a real project.",
   },
   {
     name: "Computer Science",
     icon: "O(n)",
-    blurb: "Algorithms, complexity and the structures behind them.",
+    blurb: "Algorithms, operating systems, networks and system design.",
   },
   {
     name: "Data & Databases",
     icon: "SQL",
-    blurb: "Query, model and index the data your software runs on.",
+    blurb: "SQL, database theory, statistics and machine learning.",
   },
   {
     name: "Tools & Practice",

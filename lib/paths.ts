@@ -67,7 +67,7 @@ export const paths: LearningPath[] = [
         title: "Ship a real project",
         detail:
           "A deployed portfolio project: repository, README, live URL and a short write-up of the decisions you made.",
-        soon: "Project briefs with requirements and a sample solution are landing with the Phase 4 content.",
+        courses: ["projects"],
       },
     ],
   },
@@ -115,7 +115,7 @@ export const paths: LearningPath[] = [
         title: "Docker & deployment",
         detail:
           "Images, containers, compose and environment configuration so the app runs the same everywhere.",
-        soon: "A Docker course is planned for the next content drop.",
+        courses: ["docker"],
       },
     ],
   },
@@ -147,29 +147,34 @@ export const paths: LearningPath[] = [
         title: "OOP concepts",
         detail:
           "Classes, inheritance, composition, interfaces and the SOLID questions that follow the coding round.",
-        soon: "An OOP Concepts course is planned; the Java and Kotlin courses cover classes today.",
+        courses: ["oop"],
       },
       {
-        title: "DBMS & SQL",
-        detail:
-          "Normalisation, keys, transactions, indexes and query writing — the SQL round in one place.",
+        title: "SQL practice",
+        detail: "Joins, aggregation and query writing — the SQL round in practice.",
         courses: ["sql"],
+      },
+      {
+        title: "DBMS theory",
+        detail:
+          "Keys, normalisation, transactions, isolation and storage — the theory questions that follow the SQL round.",
+        courses: ["dbms-theory"],
       },
       {
         title: "Operating systems",
         detail: "Processes, threads, scheduling, memory and deadlock.",
-        soon: "An Operating Systems course is planned for the next content drop.",
+        courses: ["operating-systems"],
       },
       {
         title: "Computer networks",
         detail: "TCP/IP, HTTP, DNS, TLS and what happens between typing a URL and seeing a page.",
-        soon: "A Computer Networks course is planned for the next content drop.",
+        courses: ["networks"],
       },
       {
         title: "System design basics",
         detail:
           "Caching, load balancing, queues and database scaling — enough for a fresher design discussion.",
-        soon: "A System Design Basics course is planned for the next content drop.",
+        courses: ["system-design"],
       },
     ],
   },
@@ -194,7 +199,7 @@ export const paths: LearningPath[] = [
         title: "Android fundamentals",
         detail:
           "Activities, the manifest, Jetpack Compose, state, navigation and the app lifecycle.",
-        soon: "An Android course is planned once the language tracks are deeper.",
+        courses: ["android"],
       },
     ],
   },
@@ -218,7 +223,7 @@ export const paths: LearningPath[] = [
       {
         title: "NumPy & Pandas",
         detail: "Arrays, dataframes, cleaning, grouping and joins on real tables.",
-        soon: "A NumPy & Pandas course is planned for the next content drop.",
+        courses: ["numpy-pandas"],
       },
       {
         title: "SQL",
@@ -229,13 +234,13 @@ export const paths: LearningPath[] = [
         title: "Statistics",
         detail:
           "Distributions, sampling, confidence intervals and hypothesis tests.",
-        soon: "A Statistics course is planned for the next content drop.",
+        courses: ["statistics"],
       },
       {
         title: "Machine learning basics",
         detail:
           "Train/test splits, overfitting, regression, classification and how to evaluate a model honestly.",
-        soon: "A Machine Learning basics course is planned for the next content drop.",
+        courses: ["machine-learning"],
       },
     ],
   },

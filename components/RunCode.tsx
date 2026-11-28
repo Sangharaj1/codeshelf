@@ -6,6 +6,7 @@ const PYODIDE_DIR = "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/";
 
 type Pyodide = {
   runPythonAsync: (code: string) => Promise<unknown>;
+  loadPackagesFromImports?: (code: string) => Promise<void>;
   setStdout: (options: { batched: (text: string) => void }) => void;
   setStderr: (options: { batched: (text: string) => void }) => void;
 };
@@ -54,6 +55,12 @@ export function RunCode({ code, lang }: { code: string; lang: string }) {
         pyodide.setStderr({ batched: (text) => (printed += `${text}\n`) });
         let result: unknown;
         try {
+          // numpy, pandas and friends live in Pyodide's package index, not in
+          // the default interpreter, so fetch whatever the snippet imports.
+          if (pyodide.loadPackagesFromImports) {
+            setOutput(printed + "Loading packages for this example…");
+            await pyodide.loadPackagesFromImports(code);
+          }
           result = await pyodide.runPythonAsync(code);
         } catch (error) {
           printed +=

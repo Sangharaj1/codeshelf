@@ -412,4 +412,219 @@ export const exerciseHelpData: Record<string, ExerciseHelpEntry> = {
     solution:
       "~~~typescript\ntype Course = { id: number; title: string };\n\nfunction isCourse(value: unknown): value is Course {\n  return (\n    typeof value === 'object' && value !== null &&\n    typeof (value as Course).id === 'number' &&\n    typeof (value as Course).title === 'string'\n  );\n}\n\nasync function loadCourses(path: string): Promise<Course[]> {\n  const raw: unknown = JSON.parse(await readFile(path, 'utf8'));\n  if (!Array.isArray(raw) || !raw.every(isCourse)) {\n    throw new Error('unexpected course data');\n  }\n  return raw;\n}\n~~~\n`JSON.parse` returns `any`, so annotating the result as `unknown` is what forces the check before use.",
   },
+  "dbms-theory/relational-model": {
+    hint: "Give every table a surrogate id, put a UNIQUE constraint on the natural key, and use NOT NULL plus REFERENCES for everything that must exist.",
+    solution:
+      "~~~sql\nCREATE TABLE members (\n  id        bigserial PRIMARY KEY,\n  email     text NOT NULL UNIQUE,\n  joined_at date NOT NULL DEFAULT current_date\n);\n\nCREATE TABLE books (\n  isbn   text PRIMARY KEY,\n  title  text NOT NULL,\n  author text NOT NULL\n);\n\nCREATE TABLE copies (\n  barcode text PRIMARY KEY,\n  isbn    text NOT NULL REFERENCES books(isbn) ON DELETE CASCADE\n);\n\nCREATE TABLE loans (\n  id          bigserial PRIMARY KEY,\n  barcode     text NOT NULL REFERENCES copies(barcode),\n  member_id   bigint NOT NULL REFERENCES members(id),\n  loaned_on   date NOT NULL DEFAULT current_date,\n  due_on      date NOT NULL,\n  returned_at date,\n  CHECK (due_on > loaned_on)\n);\n\nSELECT m.email, b.title, l.due_on\nFROM loans l\nJOIN members m ON m.id = l.member_id\nJOIN copies c ON c.barcode = l.barcode\nJOIN books b ON b.isbn = c.isbn\nWHERE l.returned_at IS NULL AND l.due_on < current_date;\n\nSELECT b.title\nFROM books b\nWHERE NOT EXISTS (\n  SELECT 1 FROM copies c JOIN loans l ON l.barcode = c.barcode\n  WHERE c.isbn = b.isbn\n);\n~~~\nThe barcode is a separate key from the ISBN because one title has many physical copies; loans reference the copy, never the title.",
+  },
+  "dbms-theory/normalization": {
+    hint: "Find the functional dependencies first: carrier → phone, sku → name and price, shipment → carrier and warehouse. Then split so each dependency's left side is a key.",
+    solution:
+      "~~~text\ncarriers(id, name, phone)\nwarehouses(id, city)\nitems(sku, name, price_cents)\nshipments(id, carrier_id, warehouse_id, shipped_at)\nshipment_items(shipment_id, sku, quantity)\n~~~\n~~~sql\nSELECT c.name, sum(si.quantity * i.price_cents) / 100.0 AS value\nFROM shipments s\nJOIN carriers c ON c.id = s.carrier_id\nJOIN shipment_items si ON si.shipment_id = s.id\nJOIN items i ON i.sku = si.sku\nGROUP BY c.name\nORDER BY value DESC;\n~~~\nThe carrier phone stays in `carriers`, its single home. If every label needed it, you would copy it onto the label at print time (a deliberate snapshot), not store it again in `shipments`.",
+  },
+  "dbms-theory/transactions-acid": {
+    hint: "Do the check and the two updates in one transaction, lock the row you read with `FOR UPDATE`, and retry the whole function when the database raises a serialization failure.",
+    solution:
+      "~~~sql\nBEGIN;\nSELECT balance_cents FROM accounts WHERE id = 1 FOR UPDATE;\n-- 50000 >= 5000, so proceed\nUPDATE accounts SET balance_cents = balance_cents - 5000 WHERE id = 1;\nUPDATE accounts SET balance_cents = balance_cents + 5000 WHERE id = 2;\nCOMMIT;\n~~~\n~~~python\nimport psycopg\n\ndef transfer(conn, src, dst, cents, attempts=3):\n    for _ in range(attempts):\n        try:\n            with conn.transaction():\n                row = conn.execute(\n                    \"SELECT balance_cents FROM accounts WHERE id = %s FOR UPDATE\", [src]\n                ).fetchone()\n                if row[0] < cents:\n                    raise ValueError(\"insufficient funds\")\n                conn.execute(\"UPDATE accounts SET balance_cents = balance_cents - %s WHERE id = %s\", [cents, src])\n                conn.execute(\"UPDATE accounts SET balance_cents = balance_cents + %s WHERE id = %s\", [cents, dst])\n            return\n        except psycopg.errors.SerializationFailure:\n            continue\n    raise RuntimeError(\"could not complete transfer\")\n~~~\nRead committed is not enough on its own: without `FOR UPDATE` two transfers can both read the old balance and both pass the check. `SELECT ... FOR UPDATE` locks the row, and serializable isolation turns any remaining conflict into an error you can retry.",
+  },
+  "dbms-theory/storage-and-indexes": {
+    hint: "Match each query's leftmost column to the column it filters on, and use a partial index for the rare value.",
+    solution:
+      "~~~sql\n-- 1. filter by user, then ordered by time: one composite index serves both\nCREATE INDEX idx_events_user_time ON events (user_id, created_at DESC);\n\n-- 2. equality on kind followed by a range on created_at\nCREATE INDEX idx_events_kind_time ON events (kind, created_at);\n\n-- 3. expression index on a JSON field\nCREATE INDEX idx_events_plan ON events ((payload->>'plan'));\n\n-- a partial index is smaller and enough if you only query queued rows\nCREATE INDEX idx_events_pro ON events (created_at) WHERE payload->>'plan' = 'pro';\n~~~\n~~~sql\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT * FROM events WHERE user_id = 42 ORDER BY created_at DESC LIMIT 20;\n~~~\nLook for `Index Scan` or `Index Only Scan` instead of `Seq Scan`, and confirm the rows actually read are close to the limit rather than two million.",
+  },
+  "operating-systems/processes-and-threads": {
+    hint: "Fork in a loop and check for `pid == 0`, sleep in the child, `waitpid` in the parent; the thread version needs its own start routine and a shared counter with a mutex.",
+    solution:
+      "~~~c\n#include <stdio.h>\n#include <stdlib.h>\n#include <sys/wait.h>\n#include <time.h>\n#include <unistd.h>\n\nint main(void) {\n    struct timespec start, now;\n    clock_gettime(CLOCK_MONOTONIC, &start);\n\n    for (int i = 1; i <= 3; i++) {\n        pid_t pid = fork();\n        if (pid == 0) {\n            sleep((unsigned)i);\n            printf(\"child %d finished\\n\", i);\n            fflush(stdout);\n            _exit(0);\n        }\n    }\n    for (int i = 0; i < 3; i++) wait(NULL);\n\n    clock_gettime(CLOCK_MONOTONIC, &now);\n    printf(\"elapsed %.1fs\\n\", (now.tv_sec - start.tv_sec) + (now.tv_nsec - start.tv_nsec) / 1e9);\n    return 0;\n}\n~~~\nThe thread version shares the address space, so a crash in one thread kills the whole process and any shared counter needs a mutex. The forked children each own their memory, so one segfault leaves the parent running.",
+  },
+  "operating-systems/scheduling": {
+    hint: "Write the timeline first, then read completion times off it; waiting time is completion minus arrival minus burst.",
+    solution:
+      "~~~text\nFCFS:  P1 0-6, P2 6-14, P3 14-17, P4 17-20\nSJF:   P1 0-6, P3 6-9, P2 9-17, P4 17-20\nRR(3): P1 0-3, P2 3-6, P3 6-9, P4 9-11, P1 11-14, P2 14-17\n~~~\nAverage waiting time is lowest under SJF because short jobs are not stuck behind long ones; round robin has the best worst-case response time because every job runs within the first few quanta. FCFS suffers the convoy effect, and RR pays extra context switches when the quantum is small.",
+  },
+  "operating-systems/memory-and-paging": {
+    hint: "Divide the address space by the page size to count pages, then explain that a multi-level table only stores the branches a process actually touches.",
+    solution:
+      "~~~text\n2^32 bytes / 2^12 bytes per page = 2^20 pages = 1,048,576 entries\nAt 4 bytes each that is 4 MB of page table per process, even for an empty process.\n~~~\nTwo levels split the 20-bit page number into 10 + 10 bits, so the top table has 1,024 entries and lower tables exist only for the regions a process uses — a few kilobytes instead of 4 MB. On a fault the kernel finds a free frame or evicts one, reads the page from disk, updates the page table and the TLB, then re-executes the faulting instruction, because the CPU cannot resume halfway through one.",
+  },
+  "operating-systems/deadlock-and-io": {
+    hint: "Locking order is the fix: derive a total order from the account ids and always acquire the smaller one first.",
+    solution:
+      "~~~python\ndef transfer(a, b, cents):\n    first, second = sorted([a, b], key=lambda account: account.id)\n    with first.lock:\n        with second.lock:\n            if first.balance < cents:\n                raise ValueError(\"insufficient funds\")\n            first.balance -= cents\n            second.balance += cents\n~~~\nBoth threads now take the same two locks in the same order, so no cycle can form. On fork the child inherits copies of the descriptors, and after exec they stay open unless marked close-on-exec; a server that opens a file per request without closing it exhausts its descriptor limit and then cannot accept connections.",
+  },
+  "networks/how-requests-travel": {
+    hint: "Use `dig +short` for the address, `dig NS` for the nameservers, then read the TTL to explain caching.",
+    solution:
+      "~~~bash\ndig github.com +short\ndig example.com +short\ndig example.com NS +short\ndig example.com +noall +answer\nnc -vz github.com 443\nnc -vz example.com 443\n~~~\nThe answer line carries a TTL; the resolver keeps the record until it expires, then asks the authoritative server again. The full path is: parse the URL, resolve the name (browser cache → OS cache → recursive resolver → root → TLD → authoritative), open a TCP connection to port 443, complete the TLS handshake, send the HTTP request, and only then receive the first byte.",
+  },
+  "networks/http-and-tls": {
+    hint: "`curl -v` prints the request and response headers; `curl -I` shows the headers and certificate details.",
+    solution:
+      "~~~bash\ncurl -sv https://api.github.com/zen 2>&1 | grep -E '^(>|<) ' | head -20\ncurl -sI https://example.com | head -12\ncurl -o /dev/null -w 'status=%{http_code} dns=%{time_namelookup} tls=%{time_appconnect} total=%{time_total}\\n' https://example.com\n~~~\nThe second request with an `ETag` sends `If-None-Match`, and a `304` means the cached body is still valid, so no bytes are transferred. `Cache-Control: max-age=3600` lets the client skip the request entirely for an hour.",
+  },
+  "networks/tcp-vs-udp": {
+    hint: "Ask whether a late or duplicated message is worse than a missing one, and whether ordering matters.",
+    solution:
+      "~~~text\nREST API        TCP  — every request and response must arrive intact and in order\nLive chess      TCP  — moves are state changes, losing one corrupts the game\nBackup upload   TCP  — integrity matters more than latency\nDNS lookup      UDP  — one small question, retry is cheap\nVideo call      UDP  — a late frame is useless, drop it and move on\nStock ticker    UDP  — only the latest price matters, not every intermediate value\n~~~\nQUIC runs on UDP because UDP is available everywhere and lets the application implement its own reliability per stream: a lost packet blocks only the stream it belonged to, unlike TCP where every stream shares one ordered byte sequence.",
+  },
+  "networks/debugging-networks": {
+    hint: "Work outward: name, then port, then protocol, then application — each command rules out one layer.",
+    solution:
+      "~~~bash\ndig api.staging.example.com +short       # empty → DNS\nnc -vz api.staging.example.com 443       # timeout → firewall, refused → not listening\ncurl -v https://api.staging.example.com/health   # TLS or HTTP layer\n~~~\nIf DNS returns an address, name resolution is fine. If the port connects, the firewall is fine. If TLS completes without a certificate error, the transport is fine. A 504 that appears only through the proxy means the upstream never answered — the proxy log shows the timeout, but only the app's log shows why the handler took 30 seconds. Check the upstream's own logs and its database latency.",
+  },
+  "oop/classes-and-objects": {
+    hint: "Validate in `__init__`, keep the fields private, and implement `__eq__` together with `__hash__`.",
+    solution:
+      "~~~python\nclass Rectangle:\n    def __init__(self, width: float, height: float):\n        if width <= 0 or height <= 0:\n            raise ValueError(\"dimensions must be positive\")\n        self._width, self._height = width, height\n\n    @classmethod\n    def square(cls, size: float) -> \"Rectangle\":\n        return cls(size, size)\n\n    @property\n    def width(self) -> float:\n        return self._width\n\n    @property\n    def height(self) -> float:\n        return self._height\n\n    def area(self) -> float:\n        return self._width * self._height\n\n    def perimeter(self) -> float:\n        return 2 * (self._width + self._height)\n\n    def __eq__(self, other: object) -> bool:\n        if not isinstance(other, Rectangle):\n            return NotImplemented\n        return (self._width, self._height) == (other._width, other._height)\n\n    def __hash__(self) -> int:\n        return hash((self._width, self._height))\n\nprint(Rectangle.square(3).area())        # 9\nprint(Rectangle(2, 3) == Rectangle(2, 3))  # True\n~~~\nDefining `__eq__` removes the default identity hash, so `__hash__` must be defined too or the object cannot be used in a set or as a dict key. Keeping it immutable means the hash never changes after insertion.",
+  },
+  "oop/encapsulation-and-invariants": {
+    hint: "Store lines in a dict keyed by product id, expose a copy of the values, and compute the total from the lines rather than storing it.",
+    solution:
+      "~~~python\nclass ShoppingCart:\n    def __init__(self):\n        self._lines = {}\n\n    def add(self, product_id: str, unit_price_cents: int, quantity: int = 1):\n        if quantity <= 0 or unit_price_cents < 0:\n            raise ValueError(\"invalid line\")\n        line = self._lines.get(product_id)\n        if line is None:\n            self._lines[product_id] = [unit_price_cents, quantity]\n        else:\n            line[1] += quantity\n\n    @property\n    def total_cents(self) -> int:\n        return sum(price * qty for price, qty in self._lines.values())\n\n    @property\n    def items(self):\n        return tuple((pid, price, qty) for pid, (price, qty) in self._lines.items())\n\ncart = ShoppingCart()\ncart.add(\"py\", 1200, 2)\ncart.add(\"py\", 1200, 1)\nprint(cart.total_cents, cart.items)   # 3600 (('py', 1200, 3),)\n~~~\n`total_cents` is derived, so it cannot drift from the lines; `items` returns a tuple so callers cannot mutate internal state; `add` is the only way in, so both invariants hold.",
+  },
+  "oop/inheritance-and-polymorphism": {
+    hint: "Define the contract once, give each method a dataclass holding what it needs, and let the checkout function accept the interface.",
+    solution:
+      "~~~python\nfrom dataclasses import dataclass\nfrom typing import Protocol\n\n@dataclass(frozen=True)\nclass Receipt:\n    reference: str\n\nclass PaymentMethod(Protocol):\n    def pay(self, amount_cents: int) -> Receipt: ...\n\nclass Card:\n    def __init__(self, last4: str): self.last4 = last4\n    def pay(self, amount_cents: int) -> Receipt:\n        return Receipt(f\"card-{self.last4}-{amount_cents}\")\n\nclass Wallet:\n    def __init__(self, balance: int): self.balance = balance\n    def pay(self, amount_cents: int) -> Receipt:\n        if amount_cents > self.balance:\n            raise ValueError(\"insufficient wallet balance\")\n        self.balance -= amount_cents\n        return Receipt(f\"wallet-{amount_cents}\")\n\ndef checkout(method: PaymentMethod, amount_cents: int) -> Receipt:\n    return method.pay(amount_cents)\n\nprint(checkout(Card(\"4242\"), 999).reference)   # card-4242-999\n~~~\n`checkout` depends only on `pay`, so adding a fourth method is a new class and no edit to checkout — that is the open/closed principle in practice, not a diagram.",
+  },
+  "oop/composition-and-solid": {
+    hint: "Give each responsibility its own class, accept them in the constructor, and call them in order from one orchestrating method.",
+    solution:
+      "~~~python\nclass Validator:\n    def validate(self, data: dict) -> None:\n        if not data.get(\"email\"):\n            raise ValueError(\"email required\")\n\nclass PasswordHasher:\n    def hash(self, raw: str) -> str:\n        return \"hashed:\" + raw[::-1]\n\nclass UserRepository:\n    def __init__(self): self.rows = {}\n    def save(self, email: str, password_hash: str) -> None:\n        self.rows[email] = password_hash\n\nclass Notifier:\n    def welcome(self, email: str) -> None:\n        print(\"welcome\", email)\n\nclass UserSignup:\n    def __init__(self, validator, hasher, repo, notifier):\n        self.validator, self.hasher = validator, hasher\n        self.repo, self.notifier = repo, notifier\n\n    def run(self, data: dict) -> None:\n        self.validator.validate(data)\n        self.repo.save(data[\"email\"], self.hasher.hash(data[\"password\"]))\n        self.notifier.welcome(data[\"email\"])\n\nclass FakeNotifier:\n    def __init__(self): self.sent = []\n    def welcome(self, email): self.sent.append(email)\n\nfake = FakeNotifier()\nUserSignup(Validator(), PasswordHasher(), UserRepository(), fake).run(\n    {\"email\": \"ada@example.com\", \"password\": \"secret\"}\n)\nprint(fake.sent)   # ['ada@example.com']\n~~~\nEach collaborator can be replaced by a fake, so the test needs no database and no SMTP server; `UserSignup` has one reason to change — the order of the signup steps.",
+  },
+  "system-design/scaling-basics": {
+    hint: "Sessions, uploads and cron each need a shared home once more than one process exists.",
+    solution:
+      "~~~text\n1. Sessions: sign a cookie and store the payload in Redis (or a sessions table),\n   so any instance can validate any request.\n2. Uploads: stream to object storage (S3/R2) and store only the key in the database.\n3. Cleanup: run it as a scheduled job that claims work from a queue with a lock,\n   not from inside the web process.\n~~~\nWithout graceful shutdown the load balancer keeps routing to an instance that is mid-upload; the process dies, the user sees a failed upload and the partial file is orphaned. Handle SIGTERM by marking the instance unready, finishing in-flight requests, then exiting.",
+  },
+  "system-design/caching": {
+    hint: "Read the cache, fall back to the database, write with `setex`, and delete the key on updates.",
+    solution:
+      "~~~python\nimport json\n\ndef get_product(redis, db, slug):\n    key = f\"product:{slug}\"\n    raw = redis.get(key)\n    if raw is not None:\n        return json.loads(raw)\n    product = db.query_one(\"SELECT * FROM products WHERE slug = %s\", [slug])\n    redis.setex(key, 300, json.dumps(product))\n    return product\n\ndef update_product(redis, db, slug, fields):\n    db.execute(\"UPDATE products SET ... WHERE slug = %s\", [slug])\n    redis.delete(f\"product:{slug}\")     # delete after the write, never before\n~~~\nAt expiry a thousand requests miss at once and stampede the database. Two fixes: a short lock so one request recomputes while the rest wait, and jittered TTLs (300 + random 0–30s) so keys do not expire in the same second.",
+  },
+  "system-design/queues-and-async": {
+    hint: "Generate the key at the API boundary, store it in the same transaction as the action, and make the worker check it before sending.",
+    solution:
+      "~~~sql\nCREATE TABLE email_jobs (\n  idempotency_key text PRIMARY KEY,\n  user_id         bigint NOT NULL,\n  sent_at         timestamptz,\n  attempts        integer NOT NULL DEFAULT 0\n);\n~~~\n~~~text\n1. POST /signup returns 201 and enqueues {job: welcome, key: signup:<user_id>}.\n2. Worker inserts the job into email_jobs ON CONFLICT DO NOTHING; if no row is\n   returned, the email already went out — acknowledge and stop.\n3. Send; on timeout retry with backoff 1s, 2s, 4s, 8s, 16s (+ jitter).\n4. After five failures move the message to the dead-letter queue and alert.\n~~~\nThe queue delivers at least once, so the duplicate is expected; the primary key makes the second delivery a no-op instead of a second email.",
+  },
+  "system-design/databases-at-scale": {
+    hint: "Cheapest and least risky first: index, then cache, then read replicas, and only then partition.",
+    solution:
+      "~~~text\n1. Index — the dashboard queries filter by tenant_id and created_at; a composite\n   index removes the scan without changing architecture.\n2. Cache — the same 40 reads repeat per page load; cache the response per tenant\n   with a short TTL and invalidate on write.\n3. Read replica — send reporting and list queries there; keep the dashboard's\n   own-write reads on the primary.\n4. Partition — only if write volume or table size still exceeds one machine.\n~~~\nSharding by `tenant_id` makes a global \"total users\" count a scatter-gather across every shard: you must query all shards and sum, which is slow and fails if one shard is down. Keep global aggregates in a rollup table updated asynchronously.",
+  },
+  "docker/images-and-containers": {
+    hint: "Publish port 5432, mount a named volume at the data directory, then `docker rm -f` the container and start a new one on the same volume.",
+    solution:
+      "~~~bash\ndocker run -d --name pg -e POSTGRES_PASSWORD=secret -p 5432:5432 -v pgdata:/var/lib/postgresql/data postgres:16-alpine\nsleep 5\ndocker exec -it pg psql -U postgres -c 'CREATE TABLE keep(id int);'\ndocker rm -f pg\ndocker run -d --name pg2 -e POSTGRES_PASSWORD=secret -p 5432:5432 -v pgdata:/var/lib/postgresql/data postgres:16-alpine\nsleep 5\ndocker exec -it pg2 psql -U postgres -c 'SELECT count(*) FROM keep;'\ndocker history postgres:16-alpine\n~~~\nThe table survives because `/var/lib/postgresql/data` is a volume, not the container's writable layer. `docker history` shows the base layers, largest first — usually the OS packages.",
+  },
+  "docker/dockerfile": {
+    hint: "Install into a wheel-based layer before copying source, then copy the installed packages into a slim runtime stage.",
+    solution:
+      "~~~dockerfile\n# syntax=docker/dockerfile:1\nFROM python:3.12-slim AS build\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir --prefix=/install -r requirements.txt\n\nFROM python:3.12-slim\nENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1\nRUN useradd --create-home --uid 10001 app\nWORKDIR /app\nCOPY --from=build /install /usr/local\nCOPY . .\nUSER app\nEXPOSE 8000\nCMD [\"python\", \"-m\", \"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n~~~\n\n\nEditing `requirements.txt` invalidates the `COPY` layer and everything after it, so dependencies reinstall. Editing `app.py` only rebuilds the final source copy — the pip layer is reused from cache.",
+  },
+  "docker/compose": {
+    hint: "`condition: service_healthy` needs a real healthcheck; service names are DNS names inside the Compose network.",
+    solution:
+      "~~~yaml\nservices:\n  api:\n    build: .\n    ports: [\"3000:3000\"]\n    env_file: .env\n    environment:\n      DATABASE_URL: postgres://app:secret@db:5432/app\n      REDIS_URL: redis://cache:6379\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:16-alpine\n    environment:\n      POSTGRES_USER: app\n      POSTGRES_PASSWORD: secret\n      POSTGRES_DB: app\n    volumes: [\"pgdata:/var/lib/postgresql/data\"]\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U app\"]\n      interval: 5s\n      retries: 10\n  cache:\n    image: redis:7-alpine\nvolumes:\n  pgdata:\n~~~\n`docker compose down` removes the containers and the network but keeps named volumes; `down -v` deletes the volumes too. The API reaches the database at `db:5432` because Compose registers each service name in its internal DNS.",
+  },
+  "docker/deploy-and-secrets": {
+    hint: "Config arrives as environment variables at runtime; the image only contains code. Rollback is redeploying the previous immutable tag.",
+    solution:
+      "~~~bash\ngit rev-parse --short HEAD            # 4f2c1a9\ndocker build -t ghcr.io/acme/api:4f2c1a9 .\ndocker push ghcr.io/acme/api:4f2c1a9\ndocker run -d --name api --env-file .env.production -p 3000:3000 ghcr.io/acme/api:4f2c1a9\n~~~\nCommit → build → tag with the SHA → push → the platform pulls that exact digest → healthcheck passes → traffic shifts.\n\nA leaked key inside an image layer stays readable in the image history even if a later layer deletes the file, and the image may already be pulled. Rotate the key immediately, rebuild without it, and push with a new tag; treat the old value as public.",
+  },
+  "android/kotlin-for-android": {
+    hint: "Use `data class` for value types, `sumOf` for the total, `filter` for the search, and the elvis operator for the nullable name.",
+    solution:
+      "~~~kotlin\ndata class Lesson(val slug: String, val minutes: Int)\ndata class Course(val slug: String, val title: String, val lessons: List<Lesson>, val instructor: String?)\n\nfun totalMinutes(course: Course): Int = course.lessons.sumOf { it.minutes }\n\nfun search(courses: List<Course>, term: String): List<Course> =\n    courses.filter { it.title.contains(term, ignoreCase = true) }\n\nfun instructorLabel(course: Course): String =\n    course.instructor ?: \"Staff\"\n\nval course = Course(\"python\", \"Python\", listOf(Lesson(\"intro\", 12), Lesson(\"types\", 18)), null)\nprintln(totalMinutes(course))       // 30\nprintln(instructorLabel(course))    // Staff\n~~~\n`instructor` is `String?`, so the compiler refuses to use it as a non-null `String` until you handle the null with `?:` or `?.` — that is the null safety the type system enforces.",
+  },
+  "android/android-anatomy": {
+    hint: "Opening runs onCreate → onStart → onResume; pressing home runs onPause → onStop; rotating recreates the activity.",
+    solution:
+      "~~~text\nopen        onCreate → onStart → onResume\nhome        onPause → onStop\nreturn      onRestart → onStart → onResume\nrotate      onPause → onStop → onDestroy → onCreate → onStart → onResume\nback        onPause → onStop → onDestroy\n~~~\nOn rotation, save the query text with `rememberSaveable` or `savedInstanceState`; do not restart a network load in `onCreate` without checking for an existing ViewModel, or every rotation fires a second request. Never start long work in `onCreate` unconditionally — it runs again after every configuration change.",
+  },
+  "android/compose-ui": {
+    hint: "Keep the query in `rememberSaveable`, derive the filtered list with `remember(query, lessons)`, and give `items` a stable key.",
+    solution:
+      "~~~kotlin\n@Composable\nfun SearchScreen(lessons: List<Lesson>) {\n    var query by rememberSaveable { mutableStateOf(\"\") }\n    val visible = remember(query, lessons) {\n        lessons.filter { it.title.contains(query, ignoreCase = true) }\n    }\n\n    Column(Modifier.padding(16.dp)) {\n        OutlinedTextField(\n            value = query,\n            onValueChange = { query = it },\n            label = { Text(\"Search lessons\") },\n            modifier = Modifier.fillMaxWidth(),\n        )\n        TextButton(onClick = { query = \"\" }) { Text(\"Clear\") }\n\n        if (visible.isEmpty()) {\n            Text(\"No lessons match\\\"$query\\\"\", modifier = Modifier.padding(vertical = 24.dp))\n        } else {\n            LazyColumn {\n                items(visible, key = { it.slug }) { lesson ->\n                    Text(lesson.title, modifier = Modifier.padding(vertical = 12.dp))\n                }\n            }\n        }\n    }\n}\n~~~\nWriting `query` recomposes `SearchScreen`; the `remember(query, lessons)` block recomputes the filtered list, and `LazyColumn` only re-lays-out the visible rows. `rememberSaveable` keeps the text across rotation.",
+  },
+  "android/state-and-navigation": {
+    hint: "Loading, lesson, progress and error belong in the ViewModel; the message channel belongs there too, as an event rather than state.",
+    solution:
+      "~~~kotlin\ndata class LessonUiState(\n    val loading: Boolean = true,\n    val title: String = \"\",\n    val progress: Float = 0f,\n    val completed: Boolean = false,\n    val error: String? = null,\n)\n\nclass LessonViewModel(private val repo: LessonRepository) : ViewModel() {\n    private val _state = MutableStateFlow(LessonUiState())\n    val state: StateFlow<LessonUiState> = _state.asStateFlow()\n\n    private val _messages = Channel<String>(Channel.BUFFERED)\n    val messages = _messages.receiveAsFlow()\n\n    fun load(slug: String) {\n        viewModelScope.launch {\n            _state.update { it.copy(loading = true, error = null) }\n            runCatching { repo.lesson(slug) }\n                .onSuccess { lesson -> _state.update { it.copy(loading = false, title = lesson.title) } }\n                .onFailure { e -> _state.update { it.copy(loading = false, error = e.message) } }\n        }\n    }\n\n    fun complete() {\n        if (_state.value.completed) return\n        _state.update { it.copy(completed = true) }\n        viewModelScope.launch {\n            repo.markComplete()\n            _messages.send(\"Lesson complete\")\n        }\n    }\n}\n~~~\nRotation keeps the ViewModel, so the loaded lesson and progress survive. A failed request sets `error` and leaves the screen retryable. A double tap hits the `completed` guard and does not enqueue two writes.",
+  },
+  "numpy-pandas/numpy-arrays": {
+    hint: "Use `mean`, a mask for days above the mean, `argsort` for the hottest days, and min–max scaling with broadcasting.",
+    solution:
+      "~~~python\nimport numpy as np\n\ntemps = np.array([21.5, 23.0, 19.8, 25.4, 27.1, 26.0, 22.3, 18.9, 24.6, 28.2, 29.0, 25.1, 20.4, 23.7])\nmean = temps.mean()\nprint(f\"mean {mean:.1f}\")                      # 24.0\n\nhottest = temps[np.argsort(temps)[-3:]][::-1]\nprint(hottest)                                 # [29.  28.2 27.1]\n\nprint(int((temps > mean).sum()))               # 7\n\nnormalised = (temps - temps.min()) / (temps.max() - temps.min())\nprint(np.round(normalised[:4], 2))             # [0.26 0.41 0.09 0.64]\n~~~\nEvery step is vectorised: no loop, one pass per operation, and `(temps - min) / (max - min)` relies on broadcasting a scalar across the array.",
+  },
+  "numpy-pandas/pandas-basics": {
+    hint: "Read with `pd.read_csv`, filter with a parenthesised mask, and derive `hours` with a vectorised division.",
+    solution:
+      "~~~python\nimport pandas as pd\nfrom io import StringIO\n\ndf = pd.read_csv(StringIO(\"\"\"title,level,minutes,students\nPython,beginner,85,1200\nSQL,beginner,70,980\nReact,intermediate,95,760\nRust,advanced,90,\n\"\"\"))\n\nprint(df.shape, df.dtypes.to_dict())\nfiltered = df[(df[\"level\"] == \"beginner\") & (df[\"students\"] > 800)]\nprint(filtered[\"title\"].tolist())            # ['Python', 'SQL']\n\ndf[\"hours\"] = (df[\"minutes\"] / 60).round(1)\nprint(df.sort_values(\"hours\", ascending=False)[[\"title\", \"hours\"]])\nprint(int(df[\"students\"].isna().sum()))     # 1\n~~~\nThe `students` column is `float64` rather than `int64` precisely because one value is missing — check dtypes before assuming whole numbers.",
+  },
+  "numpy-pandas/grouping-and-joins": {
+    hint: "Merge first with `validate`, then `groupby` the merged table so revenue can be attributed to a country.",
+    solution:
+      "~~~python\nimport pandas as pd\n\norders = pd.DataFrame({\n    \"order_id\": [1, 2, 3, 4],\n    \"customer_id\": [10, 10, 11, 12],\n    \"amount\": [40.0, 60.0, 25.0, 90.0],\n})\ncustomers = pd.DataFrame({\"customer_id\": [10, 11, 12], \"country\": [\"IN\", \"US\", \"IN\"]})\n\nmerged = orders.merge(customers, on=\"customer_id\", how=\"left\", validate=\"many_to_one\")\n\nprint(merged.groupby(\"country\", as_index=False).agg(\n    revenue=(\"amount\", \"sum\"),\n    avg_order=(\"amount\", \"mean\"),\n).sort_values(\"revenue\", ascending=False))\n\nprint(merged.groupby(\"customer_id\").size().rename(\"orders\"))\n~~~\nWith a duplicate `customer_id` in `customers`, `validate=\"many_to_one\"` raises instead of silently doubling the revenue — the join would otherwise multiply order rows.",
+  },
+  "numpy-pandas/cleaning-and-analysis": {
+    hint: "`pd.to_numeric(..., errors=\"coerce\")`, `pd.to_datetime`, string cleanup with `.str`, dedupe on the business key, then assert.",
+    solution:
+      "~~~python\nimport pandas as pd\nfrom io import StringIO\n\ndf = pd.read_csv(StringIO(\"\"\"id,name,signup,spend,plan\n1,Ada,2024-01-15,49.99,pro\n2,grace,2024-02-01,0,basic\n3,Ada,2024-03-10,n/a,pro\n4,linus,2024-03-11,120.50,pro\n5,linus,2024-03-11,120.50,pro\n\"\"\"))\n\ndf[\"spend\"] = pd.to_numeric(df[\"spend\"], errors=\"coerce\")\ndf[\"signup\"] = pd.to_datetime(df[\"signup\"])\ndf[\"name\"] = df[\"name\"].str.strip().str.title()\ndf[\"plan\"] = df[\"plan\"].str.lower()\ndf[\"spend\"] = df[\"spend\"].fillna(0)      # unknown spend counted as zero, documented\ndf = df.drop_duplicates(subset=[\"name\", \"signup\"], keep=\"first\")\n\nassert df[\"id\"].is_unique\nassert df[\"spend\"].ge(0).all()\n\nmonthly = df.set_index(\"signup\").resample(\"MS\")[\"spend\"].sum()\nprint(monthly)\nprint(df.groupby(\"plan\")[\"spend\"].mean().round(2))\n~~~\nFilling with zero is a claim that the customer spent nothing; if the value were genuinely unknown, dropping the row or reporting the count of unknowns would be the honest choice.",
+  },
+  "statistics/describing-data": {
+    hint: "One 30-second value dominates the mean; the median and p95 describe the typical and the slow-tail request without it.",
+    solution:
+      "~~~python\nimport statistics as stats\n\nfast = [80, 95, 110, 120, 130, 140, 150, 165, 180, 200, 210, 220, 240, 260, 280, 300, 320, 350, 400]\ntimes = fast + [30000]\n\nprint(round(stats.mean(times)))                 # 1738 ms\nprint(stats.median(times))                      # 200 ms\nprint(round(stats.pstdev(times)))               # ~6400 ms\nq1, _, q3 = stats.quantiles(times, n=4)\nprint(q1, q3, q3 - q1)                          # 135 305 170\nprint([t for t in times if t > q3 + 1.5 * (q3 - q1)])   # [30000]\n~~~\nThe mean says 1.7 s, which no user experienced; the median says 200 ms and p95 sits near 400 ms after excluding the pathological call. Write both, and name the outlier.",
+  },
+  "statistics/sampling-and-clt": {
+    hint: "SE = sd / sqrt(n); the interval is mean ± 1.96 × SE, and error shrinks with the square root of n.",
+    solution:
+      "~~~python\nimport math\n\nn, mean, sd = 400, 18.0, 9.0\nse = sd / math.sqrt(n)\nlo, hi = mean - 1.96 * se, mean + 1.96 * se\nprint(round(se, 2), (round(lo, 2), round(hi, 2)))   # 0.45 (17.12, 18.88)\n\nn2 = 1600\nse2 = sd / math.sqrt(n2)\nprint(round(se2, 2), (round(18 - 1.96 * se2, 2), round(18 + 1.96 * se2, 2)))  # 0.23 (17.56, 18.44)\n~~~\nQuadrupling the sample halves the standard error. The interval still only describes the people you could reach: a survey of logged-in desktop users, or one sent only to active accounts, is biased no matter how large it is.",
+  },
+  "statistics/hypothesis-tests": {
+    hint: "8.2% versus 9.7% is 1.5 points absolute and about 18% relative — but with 1,000 per arm the interval includes zero.",
+    solution:
+      "~~~text\nH0: conversion is the same in both variants (pB - pA = 0)\nH1: conversion differs\nTest: two-proportion z-test (or chi-square); alpha = 0.05, decided in advance\n\nabsolute difference: 9.7% - 8.2% = 1.5 points\nrelative difference: 1.5 / 8.2 = 18%\nstandard error: sqrt(p(1-p)(1/nA + 1/nB)) ~ 1.2 points\nso the 95% interval is roughly -0.9 to +3.9 points\n~~~\nA p-value of 0.24 means data this extreme would appear 24% of the time if there were no effect — no evidence of a difference, not proof of none. Shipping on it would be shipping noise; run longer or accept the null and move to a bigger idea.",
+  },
+  "statistics/correlation-and-regression": {
+    hint: "Tickets may be a consequence of engagement, a cause of churn, or both may follow from company size; only randomisation settles it.",
+    solution:
+      "~~~text\n1. Heavier users open more tickets and also stay longer (usage drives both).\n2. Users who are about to churn open tickets trying to fix problems (reverse cause).\n3. Company size / plan drives both ticket volume and retention (confounder).\n\nCheck first: plan or account size, plus tickets in the first 30 days vs later\n(does the order in time support one direction?).\n\nExperiment: randomly assign a support tier (fast vs standard response) and compare\n30-day retention. Randomisation breaks the link between the treatment and the\nconfounders, which no regression on observational data can do.\n\nR2 = 0.12 means tickets explain 12% of the variance in retention: the line is\nbarely better than predicting the mean, so it cannot support a retention story.\n~~~",
+  },
+  "machine-learning/what-ml-is": {
+    hint: "Classification or regression by label type; grouping has no label; and any feature that only exists after the outcome is leakage.",
+    solution:
+      "~~~text\nnext month's revenue   supervised regression   label: revenue_next_30d\ngroup users by behaviour  unsupervised clustering  no label\nduplicate tickets     supervised classification  label: is_duplicate\n\nfeatures for revenue: trailing 30/90-day revenue, plan, seats, support tickets,\nfeature adoption count\nleakage: \"cancellation reason\" or \"refund issued\" — they exist only after the\nperiod being predicted, so the model would learn the answer\n~~~\nAlso split by time: train on months 1–9, validate on 10, test on 11. A random split lets the future leak into training when rows are not independent.",
+  },
+  "machine-learning/regression": {
+    hint: "Print the loss every 200 steps for each learning rate; too small crawls, too large diverges, and 0.01 converges in a few hundred steps.",
+    solution:
+      "~~~python\nxs = [1, 2, 3, 4, 5]\nys = [2.0, 4.1, 5.8, 8.2, 9.9]\n\ndef train(lr, steps=2000, report=200):\n    w, b = 0.0, 0.0\n    for step in range(steps):\n        preds = [w * x + b for x in xs]\n        errors = [p - y for p, y in zip(preds, ys)]\n        loss = sum(e * e for e in errors) / len(errors)\n        dw = 2 * sum(e * x for e, x in zip(errors, xs)) / len(xs)\n        db = 2 * sum(errors) / len(errors)\n        w -= lr * dw\n        b -= lr * db\n        if step % report == 0:\n            print(f\"lr={lr} step={step} loss={loss:.3f} w={w:.2f}\")\n    return w, b, loss\n\ntrain(0.001)\ntrain(0.01)\ntrain(0.5)\n~~~\nlr = 0.001 barely moves in 2,000 steps; lr = 0.01 converges to w ≈ 1.97, b ≈ 0.03; lr = 0.5 overshoots and the loss jumps upward or becomes enormous. The loss stops improving because it has reached the minimum for this model — a straight line cannot fit the points any better.",
+  },
+  "machine-learning/classification": {
+    hint: "TP = 70, FN = 30, FP = 240, TN = 9,660. Precision divides by everything you flagged; recall divides by everything that was real.",
+    solution:
+      "~~~text\nTP 70   FN 30\nFP 240  TN 9660\n\nprecision = 70 / (70 + 240) = 22.6%\nrecall    = 70 / (70 + 30)  = 70%\nF1        = 2 * 0.226 * 0.70 / (0.226 + 0.70) = 0.34\naccuracy  = (70 + 9660) / 10000 = 97.3%\nbase rate = 100 / 10000 = 1%\n~~~\nAccuracy is 97.3% while the model flags 310 transactions to catch 70 — three false alarms for every real one. If a false alarm costs an analyst five minutes, that is 20 hours of review per 70 catches. Optimise precision if review time is the constraint, recall if a missed fraud is catastrophic; F1 or a cost-weighted score if both matter.",
+  },
+  "machine-learning/overfitting-and-evaluation": {
+    hint: "Look for target leakage, temporal leakage, preprocessing leakage, duplicate entities and a distribution shift; then rebuild the split to match deployment.",
+    solution:
+      "~~~text\n1. Target leakage — is any feature derived from the label? (refund flag, outcome text)\n2. Temporal leakage — was any feature computed after the prediction time?\n3. Preprocessing leakage — was scaling/imputation fit on the full dataset?\n4. Duplicate entities — do the same users appear in train and test? dedupe by user\n5. Distribution shift — does production traffic match the training window?\n\nRebuild: split by time (train months 1-9, validate 10, test 11), fit every\ntransformation on the training window only, dedupe by user, and report the\nbase rate next to the score.\n~~~\nIf the rebuilt offline score tracks production closely, the original gap was evaluation; if it stays high while production fails, the features are not available or not stable at prediction time.",
+  },
+  "projects/scoping-a-project": {
+    hint: "Write the core loop in one sentence, then delete every feature that is not on it.",
+    solution:
+      "~~~text\nProblem: I track finished lessons in a spreadsheet and forget what is next.\nCore loop: open the list -> mark a lesson done -> see the next lesson.\n\nStories (all with acceptance criteria):\n- see lessons grouped by course\n- mark done, persisted across reloads\n- show next incomplete lesson\n- search by title\n- clear all progress with a confirm\n\nIn this version: local storage, one course, keyboard-friendly toggles.\nNot in this version: accounts, sync, sharing, ratings, dark mode, import.\n\nEstimate: data model 1h, list 3h, toggle 2h, persistence 2h, next-lesson 1h,\nsearch 1h, empty states 2h, polish 4h = 16h.\n~~~\nSixteen hours is one weekend if nothing else appears — so the out-of-scope list is what makes the estimate real.",
+  },
+  "projects/building-it": {
+    hint: "Four milestones ending in something demonstrable: skeleton, loop, polish, publish.",
+    solution:
+      "~~~text\nM1 Walking skeleton — done when the app deploys and one page renders.\nM2 Core loop — done when a lesson can be marked done and survives a reload.\nM3 Polish — done when empty state, error state, 375px layout and keyboard\n   toggling all work.\nM4 Publish — done when README, screenshot, live URL and case study exist.\n\nFirst commits:\n1. chore: vite + react + tailwind scaffold\n2. feat: render the lesson list from a fixture\n3. feat: persist completion to localStorage\n\nTime-box: styling. Two hours maximum in M2; everything visual waits for M3.\n~~~\nDeploying in M1 turns deployment into a five-minute step rather than a day of surprises at the end.",
+  },
+  "projects/shipping-and-writing-up": {
+    hint: "Deploy from the repository, put configuration in env vars, then write the problem, the decisions and the hard bug.",
+    solution:
+      "~~~markdown\n# Reading List\n\nTrack the lessons you have finished, in one page, without a spreadsheet.\n\n![screenshot](docs/screenshot.png)\n\n**Live:** https://reading-list.example.dev\n\n## What it does\n- Lists lessons by course and marks them done\n- Shows the next incomplete lesson\n- Keeps everything in your browser\n\n## Decisions\n- localStorage over a backend: single user, no accounts, zero ops. A database\n  would be right the moment sync or sharing appears.\n- No router: one screen, so a modal beat a route table.\n\n## Hardest part\nProgress briefly reset on reload because the write happened inside a render.\nMoving it into an effect fixed the race; the fix is covered by a test.\n\n## Next\nExport/import JSON, then syncing across devices with an account.\n~~~\nThree sentences for the interview: what it is, the hardest decision, what you would build next.",
+  },
 };
