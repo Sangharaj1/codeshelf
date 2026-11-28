@@ -71,7 +71,7 @@ p {
   width: 100%;
   max-width: 1140px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding-inline: 24px;
 }
 
 /* ---------- Header ---------- */
@@ -234,7 +234,7 @@ p {
 
 .hero-inner {
   position: relative;
-  padding: 84px 0 76px;
+  padding-block: 84px 76px;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: 56px;
@@ -795,7 +795,7 @@ p {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
   gap: 48px;
-  padding: 48px 0 84px;
+  padding-block: 48px 84px;
 }
 
 .panel {
@@ -935,7 +935,7 @@ p {
   display: grid;
   grid-template-columns: 268px minmax(0, 1fr);
   gap: 52px;
-  padding: 40px 0 90px;
+  padding-block: 40px 90px;
   align-items: start;
 }
 
@@ -1194,10 +1194,15 @@ p {
 }
 
 .code-block code {
+  display: block;
   font-family: var(--mono);
   font-size: 13.2px;
   line-height: 1.68;
   color: #dfe5ee;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
   white-space: pre;
 }
 
@@ -1258,7 +1263,7 @@ p {
   .hero-inner {
     grid-template-columns: 1fr;
     gap: 40px;
-    padding: 60px 0;
+    padding-block: 60px;
   }
 
   .hero-panel {
@@ -1333,6 +1338,6 @@ p {
   }
 
   .shell {
-    padding: 0 18px;
+    padding-inline: 18px;
   }
 }
