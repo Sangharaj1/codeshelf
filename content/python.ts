@@ -79,7 +79,15 @@ pip freeze > requirements.txt
 - A file is a module, and it only runs top-level code when executed directly.
 - \`pip\` is the package installer; \`requirements.txt\` records exact versions.
 
-Run the \`--version\` check and a "hello" script before moving on. If you can do that from a clean terminal, the environment is ready.`,
+Run the \`--version\` check and a "hello" script before moving on. If you can do that from a clean terminal, the environment is ready.
+
+## Exercise
+
+Get a script running from a clean terminal, then prove the environment is isolated.
+
+1. Create a project folder, run the \`venv\` commands above, and confirm \`which python\` (or \`where python\` on Windows) points inside \`.venv\`.
+2. Write \`greet.py\` that asks for a name with \`input()\` and prints \`Hello, <name>!\`.
+3. Wrap the prompt in \`if __name__ == "__main__":\`, then import the file from a second script. The prompt should no longer run on import — explain why the guard changes the behaviour.`,
     },
     {
       slug: "values-and-types",

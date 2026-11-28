@@ -87,7 +87,15 @@ gcc -Wall main.c math_utils.c -o app
 
 The \`#ifndef\` guard (or \`#pragma once\`) prevents a header being included twice. A \`.h\` file declares; a \`.c\` file defines.
 
-> C will happily compile code that corrupts memory. Turn on sanitizers while developing: \`-fsanitize=address,undefined\` catches most of the mistakes that would otherwise appear as random crashes.`,
+> C will happily compile code that corrupts memory. Turn on sanitizers while developing: \`-fsanitize=address,undefined\` catches most of the mistakes that would otherwise appear as random crashes.
+
+## Exercise
+
+Build the hello program yourself, then break it on purpose.
+
+1. Compile with \`gcc -Wall -Wextra -Werror hello.c -o hello\`, run it, and confirm it prints one line.
+2. Add an unused variable \`int unused = 0;\` inside \`main\` and rebuild. \`-Werror\` turns the warning into an error; delete the variable and rebuild.
+3. Run \`gcc -E hello.c | head -20\` and find one line that came from \`stdio.h\`. Then split the program across \`main.c\` and \`math_utils.c\` and link both in a single command.`,
     },
     {
       slug: "types-and-io",

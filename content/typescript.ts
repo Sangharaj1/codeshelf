@@ -92,7 +92,15 @@ user.age;
 
 ## Where the types do not help
 
-They are erased at runtime. Data from \`fetch\`, \`JSON.parse\`, \`localStorage\` or a form is untyped whatever you claim. Validate it — with Zod, Valibot or hand-written checks — before trusting it.`,
+They are erased at runtime. Data from \`fetch\`, \`JSON.parse\`, \`localStorage\` or a form is untyped whatever you claim. Validate it — with Zod, Valibot or hand-written checks — before trusting it.
+
+## Exercise
+
+Use the compiler to catch a bug before the browser does.
+
+1. Write \`function total(items: number[]) { return items.reduce((sum, n) => sum + n, 0); }\` and call \`total(["1", "2"])\`. Run \`npx tsc --noEmit\` and read the error.
+2. Fix the call so it passes numbers. Then change the parameter to \`unknown\`, narrow it with \`Array.isArray\`, and make the function reject anything that is not an array of numbers.
+3. Remove \`"strict": true\` from \`tsconfig.json\`, run the compiler again, and explain which errors disappeared. That silence is the bug you would have shipped.`,
     },
     {
       slug: "types-and-interfaces",

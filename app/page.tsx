@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { CourseCard } from "@/components/CourseCard";
+import { ContinueLearning } from "@/components/ContinueLearning";
 import { categories, courses, courseMinutes, formatDuration, stats } from "@/lib/courses";
+import { plural } from "@/lib/text";
 
 const featuredSlugs = ["python", "javascript", "html-css", "sql", "react", "dsa"];
 
@@ -84,7 +86,7 @@ export default function HomePage() {
                     {course.title}
                   </span>
                   <small>
-                    {course.lessons.length} lessons ·{" "}
+                    {plural(course.lessons.length, "lesson")} ·{" "}
                     {formatDuration(courseMinutes(course))}
                   </small>
                 </Link>
@@ -93,6 +95,19 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <div className="shell resume-slot">
+        <ContinueLearning
+          catalog={courses.map((course) => ({
+            slug: course.slug,
+            title: course.title,
+            lessons: course.lessons.map((lesson) => ({
+              slug: lesson.slug,
+              title: lesson.title,
+            })),
+          }))}
+        />
+      </div>
 
       <section className="section">
         <div className="shell">
@@ -122,7 +137,7 @@ export default function HomePage() {
                     {category.icon}
                   </span>
                   <strong>{category.name}</strong>
-                  <span>{count} courses</span>
+                  <span>{plural(count, "course")}</span>
                 </Link>
               );
             })}
@@ -138,7 +153,7 @@ export default function HomePage() {
               <h2>Popular starting points</h2>
             </div>
             <Link href="/courses" className="btn btn-ghost btn-sm">
-              View all {stats.courses} courses
+              View all {plural(stats.courses, "course")}
             </Link>
           </div>
 

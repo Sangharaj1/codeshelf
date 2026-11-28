@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Course } from "@/lib/types";
+import { plural } from "@/lib/text";
 import {
   PROGRESS_EVENT,
   lessonKey,
@@ -34,7 +35,7 @@ export function LessonSidebar({
     <aside className="lesson-sidebar">
       <p className="sidebar-course">{course.title}</p>
       <p className="sidebar-sub">
-        {course.lessons.length} lessons · {course.level}
+        {plural(course.lessons.length, "lesson")} · {course.level}
       </p>
       <div className="sidebar-list">
         {course.lessons.map((lesson, index) => (

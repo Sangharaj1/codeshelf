@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Catalog } from "@/components/Catalog";
 import { courses, stats } from "@/lib/courses";
+import { plural } from "@/lib/text";
 
 export const metadata: Metadata = {
   title: "All courses",
@@ -22,8 +23,9 @@ export default async function CoursesPage({
           <span className="eyebrow">The library</span>
           <h1>All courses</h1>
           <p>
-            {stats.courses} courses and {stats.lessons} lessons across{" "}
-            {stats.languages} programming languages, the web platform, computer
+            {plural(stats.courses, "course")} and{" "}
+            {plural(stats.lessons, "lesson")} across {stats.languages}{" "}
+            programming languages, the web platform, computer
             science, databases and the tools around them. Everything is
             self-paced and free.
           </p>

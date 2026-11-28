@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Course } from "@/lib/types";
+import { plural } from "@/lib/text";
 import {
   PROGRESS_EVENT,
   lessonKey,
@@ -36,7 +37,7 @@ export function CourseLessonList({ course }: { course: Course }) {
       <div className="progress-wrap">
         <div className="progress-label">
           <span>
-            {done} of {course.lessons.length} lessons complete
+            {done} of {plural(course.lessons.length, "lesson")} complete
           </span>
           <span>{percent}%</span>
         </div>

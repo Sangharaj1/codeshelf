@@ -8,6 +8,7 @@ import {
   formatDuration,
   getCourse,
 } from "@/lib/courses";
+import { plural } from "@/lib/text";
 
 export function generateStaticParams() {
   return courses.map((course) => ({ slug: course.slug }));
@@ -38,6 +39,11 @@ export default async function CoursePage({
   if (!course) notFound();
 
   const minutes = courseMinutes(course);
+  const related = courses
+    .filter(
+      (item) => item.category === course.category && item.slug !== course.slug,
+    )
+    .slice(0, 4);
 
   return (
     <main>
@@ -50,7 +56,9 @@ export default async function CoursePage({
           <p>{course.description}</p>
           <div className="course-hero-meta">
             <span className="meta-tag">{course.level}</span>
-            <span className="meta-tag">{course.lessons.length} lessons</span>
+            <span className="meta-tag">
+              {plural(course.lessons.length, "lesson")}
+            </span>
             <span className="meta-tag">{formatDuration(minutes)}</span>
             {course.tags.map((tag) => (
               <span key={tag} className="meta-tag">
@@ -100,7 +108,8 @@ export default async function CoursePage({
                 <span className="check" aria-hidden="true">
                   ·
                 </span>
-                {course.lessons.length} lessons, {formatDuration(minutes)} total
+                {plural(course.lessons.length, "lesson")},{" "}
+                {formatDuration(minutes)} total
               </li>
               <li>
                 <span className="check" aria-hidden="true">
@@ -124,17 +133,11 @@ export default async function CoursePage({
             </Link>
           </div>
 
-          <div className="panel">
-            <h2>Related</h2>
-            <ul className="outcomes">
-              {courses
-                .filter(
-                  (item) =>
-                    item.category === course.category &&
-                    item.slug !== course.slug,
-                )
-                .slice(0, 4)
-                .map((item) => (
+          {related.length > 0 && (
+            <div className="panel">
+              <h2>Related</h2>
+              <ul className="outcomes">
+                {related.map((item) => (
                   <li key={item.slug}>
                     <span className="check" aria-hidden="true">
                       →
@@ -142,8 +145,9 @@ export default async function CoursePage({
                     <Link href={`/courses/${item.slug}`}>{item.title}</Link>
                   </li>
                 ))}
-            </ul>
-          </div>
+              </ul>
+            </div>
+          )}
         </aside>
       </section>
     </main>

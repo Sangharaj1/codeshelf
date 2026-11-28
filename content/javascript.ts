@@ -90,7 +90,15 @@ console.log(add(2, 3));
 
 Node.js supports ES modules in \`.mjs\` files, or in \`.js\` when \`package.json\` contains \`"type": "module"\`.
 
-> Pick one execution environment and get comfortable with it first. Browser first is a good default if you want to build interfaces; Node first if you want servers and scripts.`,
+> Pick one execution environment and get comfortable with it first. Browser first is a good default if you want to build interfaces; Node first if you want servers and scripts.
+
+## Exercise
+
+Run the same code in all three environments and compare the results.
+
+1. Save \`const nums = [1, 2, 3]; console.log(nums.map((n) => n * 2));\` as \`app.js\` and run \`node app.js\`.
+2. Load the same file from an HTML page with \`<script src="app.js" type="module"></script>\` and check the browser console.
+3. Predict \`typeof null\`, \`[] == false\` and \`[] === false\`, then verify them. Explain each result in one line — two of the three surprise most beginners.`,
     },
     {
       slug: "functions-and-scope",

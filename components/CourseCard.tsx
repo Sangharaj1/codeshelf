@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Course } from "@/lib/types";
 import { courseMinutes, formatDuration } from "@/lib/courses";
+import { plural } from "@/lib/text";
 
 export function CourseCard({ course }: { course: Course }) {
   return (
@@ -16,7 +17,7 @@ export function CourseCard({ course }: { course: Course }) {
       <h3>{course.title}</h3>
       <p>{course.blurb}</p>
       <div className="meta-row">
-        <span>{course.lessons.length} lessons</span>
+        <span>{plural(course.lessons.length, "lesson")}</span>
         <span className="dot-sep">·</span>
         <span>{formatDuration(courseMinutes(course))}</span>
         <span className="dot-sep">·</span>

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Markdown } from "@/lib/markdown";
 import { LessonSidebar } from "@/components/LessonSidebar";
 import { LessonComplete } from "@/components/LessonComplete";
+import { LessonVisit } from "@/components/LessonVisit";
 import { courses, getLesson } from "@/lib/courses";
 
 export function generateStaticParams() {
@@ -49,6 +50,7 @@ export default async function LessonPage({
       <LessonSidebar course={course} currentSlug={lesson.slug} />
 
       <article className="lesson-main">
+        <LessonVisit courseSlug={course.slug} lessonSlug={lesson.slug} />
         <header className="lesson-head">
           <p className="lesson-kicker">
             <Link href={`/courses/${course.slug}`}>{course.title}</Link> ·

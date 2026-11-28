@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import type { Course, Level } from "@/lib/types";
 import { categories, levels } from "@/lib/courses";
+import { plural } from "@/lib/text";
 import { CourseCard } from "@/components/CourseCard";
 
 export function Catalog({
@@ -105,11 +106,13 @@ export function Catalog({
       <p className="catalog-note" style={{ marginTop: 20 }}>
         {filtered.length === courses.length ? (
           <span>
-            All <strong>{courses.length}</strong> courses
+            All <strong>{courses.length}</strong>{" "}
+            {courses.length === 1 ? "course" : "courses"}
           </span>
         ) : (
           <span>
-            <strong>{filtered.length}</strong> of {courses.length} courses
+            <strong>{filtered.length}</strong> of{" "}
+            {plural(courses.length, "course")}
           </span>
         )}
         {(query || category || level) && (

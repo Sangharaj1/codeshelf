@@ -92,6 +92,14 @@ The package must match the directory path. Packages prevent name collisions and 
 - \`List<String>\`, \`Map<String, Integer>\` — collections with generics.
 - \`Optional<T>\` — a value that may be absent.
 
+## Exercise
+
+Create \`Greeter.java\`, compile it with \`javac\` and run the class with \`java\`.
+
+1. Rename the file to \`Hello.java\` without renaming the class. Read the compiler error and explain the rule it enforces.
+2. Add a \`private static String greeting(String name)\` helper that returns \`"Hello, " + name\` and call it from \`main\`.
+3. Run \`javap -c Greeter\` and find the \`invokestatic\` instruction that calls your helper. That is the bytecode the JVM actually executes.
+
 > Java is verbose by design. The boilerplate pays for readability at scale and for tooling that can refactor safely across millions of lines.`,
     },
     {
