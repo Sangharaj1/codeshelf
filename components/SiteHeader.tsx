@@ -44,7 +44,7 @@ export function SiteHeader() {
         </nav>
         <div className="header-actions">
           <ThemeToggle />
-          <Link href="/#library" className="btn btn-sm btn-dark">
+          <Link href="/courses" className="btn btn-sm btn-dark">
             Start learning
           </Link>
         </div>

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { CourseCard } from "@/components/CourseCard";
 import { ContinueLearning } from "@/components/ContinueLearning";
+import { PathProgress } from "@/components/PathProgress";
 import { categories, courses, courseMinutes, formatDuration, stats } from "@/lib/courses";
+import { availableStepCount, paths, toPathView } from "@/lib/paths";
 import { plural } from "@/lib/text";
 
 const featuredSlugs = ["python", "javascript", "html-css", "sql", "react", "dsa"];
@@ -139,6 +141,49 @@ export default function HomePage() {
                   <strong>{category.name}</strong>
                   <span>{plural(count, "course")}</span>
                 </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="section tight" id="paths">
+        <div className="shell">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">Roadmaps</span>
+              <h2>Learning paths</h2>
+            </div>
+            <Link href="/paths" className="btn btn-ghost btn-sm">
+              All {plural(paths.length, "path")}
+            </Link>
+          </div>
+
+          <div className="path-grid">
+            {paths.map((path) => {
+              const view = toPathView(path);
+              return (
+                <article key={path.slug} className="path-card">
+                  <div className="path-card-top">
+                    <span className="glyph" aria-hidden="true">
+                      {path.glyph}
+                    </span>
+                    <span className="meta-tag">
+                      {plural(availableStepCount(path), "step")}
+                    </span>
+                  </div>
+                  <h3 style={{ fontSize: 21 }}>
+                    <Link href={`/paths/${path.slug}`}>{path.title}</Link>
+                  </h3>
+                  <p>{path.tagline}</p>
+                  <PathProgress path={view} showLabel={false} />
+                  <Link
+                    href={`/paths/${path.slug}`}
+                    className="btn btn-ghost btn-sm"
+                  >
+                    Open path →
+                  </Link>
+                </article>
               );
             })}
           </div>
