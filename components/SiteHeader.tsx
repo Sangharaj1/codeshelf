@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 const links = [
+  { href: "/paths", label: "Paths" },
   { href: "/courses", label: "Courses" },
   { href: "/courses?category=Programming+Languages", label: "Languages" },
   { href: "/courses?category=Web+Development", label: "Web" },
@@ -30,7 +31,12 @@ export function SiteHeader() {
             <Link
               key={link.href}
               href={link.href}
-              className={pathname === link.href ? "active" : undefined}
+              className={
+                pathname === link.href ||
+                (link.href !== "/" && pathname.startsWith(`${link.href}/`))
+                  ? "active"
+                  : undefined
+              }
             >
               {link.label}
             </Link>

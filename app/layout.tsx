@@ -36,6 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <div className="footer-side">
               <ProgressTools />
               <nav className="footer-links" aria-label="Footer">
+                <Link href="/paths">Learning paths</Link>
                 <Link href="/courses">All courses</Link>
                 <Link href="/courses?level=Beginner">Start here</Link>
                 <Link href="/courses/sql">Databases</Link>
