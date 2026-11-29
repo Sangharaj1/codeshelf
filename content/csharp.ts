@@ -94,6 +94,14 @@ With this on, \`string\` means "never null" and \`string?\` means "may be null" 
 
 > Keep one solution with many small projects: a web project, a class library for domain logic, and a test project. That structure makes the code testable and the boundaries visible.
 
+## What to notice
+
+- \`<Nullable>enable</Nullable>\` makes \`string\` non-null and \`string?\` maybe-null; leave it on.
+- \`dotnet run\` builds and runs; \`dotnet publish -c Release\` produces deployable output.
+- One solution with small projects (web, class library, tests) keeps boundaries visible.
+
+Create a console app and a referenced class library, then publish a Release build.
+
 ## Exercise
 
 Create a console project with \`Nullable\` and \`ImplicitUsings\` enabled, add a class library referenced from it, and print a value produced by the library.`,
@@ -194,6 +202,14 @@ var unique = new HashSet<string>(names);
 
 > Prefer \`record\` for data, \`class\` for behaviour with identity, \`interface\` for contracts you will swap or mock.
 
+## What to notice
+
+- Use \`decimal\` for money (\`double\` rounds badly) and \`string?\` for maybe-null values.
+- Records give value equality, \`ToString\` and \`with\`-expressions; use them for data, classes for identity.
+- Property initialisers and pattern matching (\`is { Balance: > 1000 }\`) keep validation at the boundary.
+
+Implement a record with a \`with\`-expression and a class with a private-set property.
+
 ## Exercise
 
 Create a \`Payment\` interface with two implementations, a \`record\` for the charge result, and a service that returns a different message per implementation using pattern matching.`,
@@ -266,6 +282,14 @@ Query syntax and method syntax compile to the same thing. Use whichever reads be
 - Against a database (EF Core), LINQ becomes SQL: keep predicates translatable and inspect the generated query.
 
 > LINQ rewards naming. \`people.Where(p => p.Age >= 18).Select(p => p.Email)\` is documentation; a nested loop with three booleans is not.
+
+## What to notice
+
+- LINQ queries are deferred until enumerated; materialise with \`ToList\`, \`ToArray\`, \`Count\` or \`First\`.
+- \`First()\` throws on empty; \`FirstOrDefault()\` returns \`default\` (often \`null\`).
+- Against a database (EF Core), LINQ becomes SQL — keep predicates translatable.
+
+Write one pipeline that filters, projects and materialises, then inspect its execution.
 
 ## Exercise
 
@@ -355,6 +379,14 @@ public async Task ProcessAsync(CancellationToken ct)
 ~~~
 
 > If a method does I/O, make it async and propagate \`CancellationToken\`. This is the single highest-value habit in .NET server code.
+
+## What to notice
+
+- \`async void\` only in event handlers; otherwise the caller cannot await or catch.
+- \`throw;\` preserves the stack trace; \`throw ex;\` resets it.
+- Blocking with \`.Result\` or \`.Wait()\` in a request thread is the classic deadlock.
+
+Fetch three URLs concurrently with \`Task.WhenAll\` and a cancellation token.
 
 ## Exercise
 
