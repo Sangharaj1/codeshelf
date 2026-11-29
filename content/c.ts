@@ -89,6 +89,14 @@ The \`#ifndef\` guard (or \`#pragma once\`) prevents a header being included twi
 
 > C will happily compile code that corrupts memory. Turn on sanitizers while developing: \`-fsanitize=address,undefined\` catches most of the mistakes that would otherwise appear as random crashes.
 
+## What to notice
+
+- Warnings are usually real bugs; treat them as errors with \`-Werror\` while learning.
+- A \`.h\` file declares, a \`.c\` file defines; include guards prevent double inclusion.
+- Four stages: preprocess, compile, assemble, link — each inspectable with \`-E\`, \`-S\`, \`-c\`.
+
+Compile with \`-Wall -Wextra -Werror\` and fix every warning.
+
 ## Exercise
 
 Build the hello program yourself, then break it on purpose.
@@ -170,6 +178,14 @@ Always check the return value of \`scanf\`. Note the \`&\` — \`scanf\` needs a
 
 > Integer division truncates toward zero. \`-7 / 2\` is \`-3\`, and mixing signed and unsigned values in comparisons produces surprising results.
 
+## What to notice
+
+- A format specifier mismatch is undefined behaviour, not just a warning.
+- \`sizeof(buffer)\` is the buffer size; \`strlen\` is the content length; for a pointer, \`sizeof\` gives the pointer size.
+- Integer division truncates toward zero; mixing signed and unsigned in comparisons surprises.
+
+Print a table and check every specifier matches its argument.
+
 ## Exercise
 
 Print a temperature table from 0 to 100 Celsius in 10-degree steps with the Fahrenheit equivalent, aligned in columns.`,
@@ -242,6 +258,14 @@ Dereferencing \`NULL\`, reading past the end of an array, using freed memory and
 \`ptr + 1\` advances by \`sizeof(*ptr)\` bytes, not one byte. That is why array indexing works.
 
 > Compile with \`-fsanitize=address,undefined\` and run your tests. It turns silent corruption into a precise error message with a line number.
+
+## What to notice
+
+- C passes everything by value; pointers are how functions mutate caller variables.
+- Array names decay to pointers to the first element, so the length is lost.
+- Pointer arithmetic advances by \`sizeof(*ptr)\`, which is why indexing works.
+
+Write \`swap\` for two types and pass addresses explicitly.
 
 ## Exercise
 
@@ -324,6 +348,14 @@ This is how every dynamic array in every language works underneath.
 - Copy strings with \`strncpy\`/\`snprintf\`, never with \`=\`.
 
 > Double free and use-after-free are security vulnerabilities, not just crashes. If you cannot explain who owns a pointer, the design is wrong.
+
+## What to notice
+
+- Every \`malloc\` needs exactly one \`free\` on every path, including error paths.
+- Use \`->\` with pointers and \`.\` with values; after freeing, set the pointer to \`NULL\`.
+- \`calloc\` zeroes memory; \`realloc\` may move the block — always reassign the pointer.
+
+Run your \`IntVec\` under AddressSanitizer and confirm zero leaks.
 
 ## Exercise
 
