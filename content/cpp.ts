@@ -98,6 +98,14 @@ Never write \`using namespace std;\` in a header — it leaks into every file th
 
 > Prefer the standard library to hand-written loops. \`std::sort\`, \`std::find_if\` and \`std::string\` are faster and far less bug-prone than most code you would write to replace them.
 
+## What to notice
+
+- \`std::endl\` flushes the stream; use \`"\\n"\` unless flushing is intended.
+- \`using namespace std;\` in a header leaks into every includer — never do it.
+- Pass strings by \`const std::string &\` to avoid copying.
+
+Build a two-file project with CMake and \`-Werror\`.
+
 ## Exercise
 
 Split a working single-file program into a header, a source file and \`main.cpp\`, then build it with CMake and a \`-Werror\` flag.`,
@@ -179,6 +187,14 @@ Pass non-owning access as \`const T &\` or \`T *\`; pass ownership transfer as \
 If your class uses only members that manage themselves (\`std::string\`, \`std::vector\`, \`unique_ptr\`), write no destructor, copy constructor or assignment operator. The compiler generates correct ones.
 
 > When you feel the urge to write a destructor, first ask whether a standard container or smart pointer can own the resource instead.
+
+## What to notice
+
+- RAII ties a resource's lifetime to its owner object; the destructor runs automatically, even on exceptions.
+- \`explicit\` prevents implicit conversions from a single-argument constructor.
+- Rule of zero: if members manage themselves, write no destructor, copy or assignment operator.
+
+Wrap a \`FILE*\` in an RAII class and prove it closes on an exception.
 
 ## Exercise
 
@@ -264,6 +280,14 @@ Views are lazy and do not allocate. Combine with \`std::ranges::sort\` for reada
 
 > Reserve capacity when you know the size: \`vec.reserve(n)\` avoids repeated reallocation. And never modify a container's size inside a range-for over it.
 
+## What to notice
+
+- \`operator[]\` inserts into a map; \`find\` and \`contains\` do not.
+- Algorithms take iterators, so the same call works on vectors, arrays and deques.
+- \`std::move\` is a cast that enables moving; it moves nothing by itself.
+
+Count word frequency and print the top ten with \`std::sort\`.
+
 ## Exercise
 
 Read lines from stdin, count word frequency in an \`unordered_map\`, then print the ten most common words using \`std::sort\` on a copied vector.`,
@@ -347,6 +371,14 @@ auto [name, age] = person;
 - Write tests with Catch2 or GoogleTest; C++ has no safety net without them.
 
 > Modern C++ is defined less by what you can do and more by what you refuse to write: no raw \`new\`, no manual \`delete\`, no C-style casts, no owning raw pointers.
+
+## What to notice
+
+- \`[&]\` captures by reference (dangerous if the lambda outlives its scope); prefer explicit captures.
+- \`std::move\` enables the move; never use an object after moving from it; do not \`return std::move(local)\`.
+- Concepts (C++20) give readable errors and enforce requirements at the call site.
+
+Write one lambda with explicit captures and a move-aware function.
 
 ## Exercise
 
