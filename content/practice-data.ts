@@ -25,7 +25,7 @@ export const exerciseHelpData: Record<string, ExerciseHelpEntry> = {
   "cpp/getting-started": {
     hint: "Declare in a header, define in a `.cpp`, and let CMake list both sources in one `add_executable`.",
     solution:
-      "~~~cmake\ncmake_minimum_required(VERSION 3.20)\nproject(demo CXX)\nset(CMAKE_CXX_STANDARD 20)\nset(CMAKE_CXX_FLAGS \"${CMAKE_CXX_FLAGS} -Wall -Wextra -Werror\")\nadd_executable(app main.cpp greeter.cpp)\n~~~\n~~~cpp\n// greeter.h\n#pragma once\n#include <string>\nstd::string greet(const std::string &name);\n~~~\n~~~cpp\n// greeter.cpp\n#include \"greeter.h\"\nstd::string greet(const std::string &name) { return \"Hello, \" + name; }\n~~~\nBuild with `cmake -S . -B build && cmake --build build`.",
+      "~~~cmake\ncmake_minimum_required(VERSION 3.20)\nproject(demo CXX)\nset(CMAKE_CXX_STANDARD 20)\nadd_executable(app main.cpp greeter.cpp)\ntarget_compile_options(app PRIVATE -Wall -Wextra -Werror)\n~~~\n~~~cpp\n// greeter.h\n#pragma once\n#include <string>\nstd::string greet(const std::string &name);\n~~~\n~~~cpp\n// greeter.cpp\n#include \"greeter.h\"\nstd::string greet(const std::string &name) { return \"Hello, \" + name; }\n~~~\nBuild with `cmake -S . -B build && cmake --build build`.",
   },
   "cpp/classes-and-raii": {
     hint: "Replace the raw `Node* next` with `std::unique_ptr<Node>`; the destructor chain then frees the whole list automatically.",
