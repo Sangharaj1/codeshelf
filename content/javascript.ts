@@ -92,6 +92,14 @@ Node.js supports ES modules in \`.mjs\` files, or in \`.js\` when \`package.json
 
 > Pick one execution environment and get comfortable with it first. Browser first is a good default if you want to build interfaces; Node first if you want servers and scripts.
 
+## What to notice
+
+- \`typeof null\` is \`"object"\` — a historical bug; test for null with \`=== null\`.
+- \`const\` prevents rebinding, not mutation: \`const user = {}\` still allows \`user.name = ...\`.
+- The falsy values are exactly eight (\`false\`, \`0\`, \`-0\`, \`0n\`, \`""\`, \`null\`, \`undefined\`, \`NaN\`); \`[]\` and \`{}\` are truthy.
+
+Verify the \`typeof\` and equality surprises in the console before relying on them.
+
 ## Exercise
 
 Run the same code in all three environments and compare the results.
@@ -176,6 +184,14 @@ const timer = {
 
 > A closure is not an advanced feature — it is what every callback already does. Understand it and callback code stops feeling like magic.
 
+## What to notice
+
+- Arrow functions have no own \`this\` and are not hoisted; function declarations are both.
+- Rest parameters (\`...values\`) collect into a real array; \`arguments\` is only array-like.
+- A closure keeps access to its defining scope's variables even after that scope returns.
+
+Write a closure that remembers a value and call it twice.
+
 ## Exercise
 
 Write \`once(fn)\` that returns a function which runs \`fn\` only the first time it is called, returning the cached result afterwards. Use a closure.`,
@@ -253,6 +269,14 @@ const city = user?.address?.city ?? "unknown";
 \`for...of\` iterates values; \`for...in\` iterates keys (and inherited ones — avoid it for arrays). To skip indexes entirely, use the methods above.
 
 > Chaining reads left to right and describes intent: filter the data, then map it to a shape, then sort. Prefer that over a loop with three responsibilities.
+
+## What to notice
+
+- \`map\`, \`filter\` and \`reduce\` never mutate; \`sort\` and \`splice\` do — copy first with spread.
+- \`??\` falls back only for \`null\`/\`undefined\`; \`||\` also replaces \`0\` and \`""\`.
+- Destructuring defaults apply only when the value is \`undefined\`, never \`null\`.
+
+Chain \`filter\` → \`map\` → \`reduce\` on one array and log each step.
 
 ## Exercise
 
@@ -335,6 +359,14 @@ function withTimeout(promise, ms) {
 
 > Any function that waits on the network should be \`async\`, and every \`await\` should be inside a \`try/catch\` or handled by the caller. Silent failures are the most expensive bugs in async code.
 
+## What to notice
+
+- \`async\` always returns a promise; \`await\` pauses only that function, not the thread.
+- Sequential awaits waste time when calls are independent — use \`Promise.all\`.
+- Unhandled promise rejections fail silently; wrap awaits in \`try/catch\`.
+
+Time two fetches run sequentially versus in parallel.
+
 ## Exercise
 
 Write \`loadAll(urls)\` that fetches every URL concurrently, returns the successful results in the original order, and reports failures without throwing.`,
@@ -407,6 +439,14 @@ document.querySelector("ul").addEventListener("click", (event) => {
 That last rule is why frameworks exist: they automate step 3. Learning it by hand first makes React and Vue obvious rather than magical.
 
 > Debug tip: \`console.log\` the element and the event, not just "clicked". Most DOM bugs are a selector returning \`null\`.
+
+## What to notice
+
+- \`querySelector\` returns the first match or \`null\` — guard before use.
+- Prefer \`textContent\` over \`innerHTML\` for untrusted data to avoid XSS.
+- Event delegation: one listener on a container handles clicks on elements added later.
+
+Add, delete and count items using only \`createElement\` and \`append\`.
 
 ## Exercise
 
