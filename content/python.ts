@@ -151,6 +151,14 @@ print(f"{name:>10}")                  # '       Ada'
 
 > \`bool("")\` is \`False\` and \`bool("0")\` is \`True\`. Only empty strings, empty containers, \`0\` and \`None\` are falsy.
 
+## What to notice
+
+- A variable is a name bound to an object; the type decides which operations are allowed.
+- Python never silently converts types, so input from a text field must be converted explicitly with \`int\`, \`float\` or \`str\`.
+- Only empty containers, \`0\`, \`None\` and \`False\` are falsy — \`bool("0")\` is \`True\`.
+
+Try the conversions in the REPL before writing them into a script.
+
 ## Exercise
 
 Given \`raw = "  item: 42 "\`, extract the number 42 as an int using \`strip\`, \`split\` and \`int\`.`,
@@ -234,6 +242,14 @@ Names assigned inside a function are local. Reading an outer variable works; ass
 
 > Prefer small functions with one job and a docstring. If you cannot name a function in a few words, it is doing too much.
 
+## What to notice
+
+- Indentation, not braces, defines a block; comparisons chain, so \`0 <= score <= 100\` works directly.
+- Default arguments are evaluated once at definition time — never use a mutable default like \`items=[]\`; use \`None\` and build inside.
+- A function with no \`return\` returns \`None\`; returning several values gives a tuple you can unpack.
+
+Write a small function and call it twice with different arguments.
+
 ## Exercise
 
 Write \`summarise(text)\` that returns a dictionary with word count, character count and the longest word. Handle empty input without crashing.`,
@@ -308,6 +324,14 @@ The rule: use a comprehension when it stays readable on one line. Nested compreh
 - Need membership tests and uniqueness → \`set\`
 
 > \`list.index\` and \`in\` on a list are linear scans. If you check membership inside a loop, convert to a set first — that turns an O(n²) loop into O(n).
+
+## What to notice
+
+- Lists mutate, tuples do not; dicts keep insertion order since Python 3.7; sets are unordered.
+- A comprehension builds a new container in a single expression — keep it to one readable line.
+- Membership tests on lists are O(n); convert to a set when you check inside a loop.
+
+Pick the container for the access pattern, not the syntax you like.
 
 ## Exercise
 
@@ -392,6 +416,14 @@ if __name__ == "__main__":
 That block runs only when the file is executed directly, not when it is imported — which is what makes a module testable.
 
 > Project layout that scales: \`src/app/\` for code, \`tests/\` for tests, \`requirements.txt\` at the root, a \`README\` with setup commands.
+
+## What to notice
+
+- \`with\` closes the file even when an exception is raised; iterate lines to keep memory flat on large files.
+- Catch the narrowest exception you can handle, and let the rest propagate with its traceback.
+- \`__name__ == "__main__"\` runs only on direct execution, which is what makes a module importable and testable.
+
+Run the script once, then import it — the guard should stop the entry point from running.
 
 ## Exercise
 
