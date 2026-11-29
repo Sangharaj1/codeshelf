@@ -94,6 +94,14 @@ user.age;
 
 They are erased at runtime. Data from \`fetch\`, \`JSON.parse\`, \`localStorage\` or a form is untyped whatever you claim. Validate it — with Zod, Valibot or hand-written checks — before trusting it.
 
+## What to notice
+
+- Types are erased at build time — zero runtime cost; the output is plain JavaScript.
+- \`strict: true\` enables \`strictNullChecks\` and \`noImplicitAny\`; leaving it off defeats most of the benefit.
+- Inference handles local variables; annotate boundaries — parameters, exports and empty containers.
+
+Run \`tsc --noEmit\` on a small file and read the first error.
+
 ## Exercise
 
 Use the compiler to catch a bug before the browser does.
@@ -180,6 +188,14 @@ type Keys = keyof User; // "id" | "name" | "email" | "createdAt"
 
 > Design types around your domain: \`type OrderState = "pending" | "paid" | "shipped"\` catches typos that a string field would let through at runtime.
 
+## What to notice
+
+- \`interface\` can be extended and merged; \`type\` can describe unions, tuples and primitives.
+- A discriminated union (\`{ ok: true; data } | { ok: false; error }\`) makes invalid states impossible to access.
+- \`any\` disables checking for the whole expression it touches; prefer \`unknown\` and narrow.
+
+Model one domain object as a union and let the compiler reject the invalid access.
+
 ## Exercise
 
 Model a \`Payment\` union with card and bank variants that share \`amount\` and \`currency\`, then write \`label(payment)\` that returns a different string for each variant without using \`any\`.`,
@@ -246,6 +262,14 @@ type ListProps<T = string> = {
 Generics are for preserving a relationship between types. If a generic appears once in the signature, it adds nothing. Prefer a plain type, or accept \`unknown\` and narrow at the boundary.
 
 > Read a generic signature out loud: "for any T, given T[], return T or undefined". If you cannot say the sentence, simplify.
+
+## What to notice
+
+- Generics preserve a relationship between input and output types; a generic used once adds nothing.
+- \`extends\` constrains a type parameter, e.g. \`K extends keyof T\`.
+- Read a generic signature out loud; if you cannot, simplify it.
+
+Write one generic function and check the inferred return type at the call site.
 
 ## Exercise
 
@@ -322,6 +346,14 @@ You cannot read \`data\` while loading — the type makes the invalid state impo
 - Run \`tsc --noEmit\` in CI; the build passing without type errors is the whole point.
 
 > A type error is cheaper than a production bug, but only if you fix the cause. Casting to \`as any\` to get past a red squiggle simply moves the failure to a user.
+
+## What to notice
+
+- \`response.json()\` is \`any\` — the cast is a promise; validate at trust boundaries.
+- Prefer narrow unions over boolean soup (\`isLoading\`, \`isError\`, \`hasData\`).
+- Run \`tsc --noEmit\` in CI; a passing typecheck is the whole point.
+
+Replace a set of boolean flags with one discriminated union.
 
 ## Exercise
 
