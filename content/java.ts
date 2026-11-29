@@ -92,6 +92,14 @@ The package must match the directory path. Packages prevent name collisions and 
 - \`List<String>\`, \`Map<String, Integer>\` — collections with generics.
 - \`Optional<T>\` — a value that may be absent.
 
+## What to notice
+
+- Java source compiles to bytecode; the JVM runs it on any OS — that portability is the point.
+- The public class name must match the filename; \`main\` is \`public static void\`.
+- Strings are compared with \`.equals()\`, never \`==\`.
+
+Compile and run Hello World, then inspect the \`.class\` with \`javap\`.
+
 ## Exercise
 
 Create \`Greeter.java\`, compile it with \`javac\` and run the class with \`java\`.
@@ -186,6 +194,14 @@ Classes extend one parent; interfaces can be implemented many times. Prefer comp
 
 > If two classes share behaviour, extract an interface or a collaborator. Three-level inheritance trees are where Java codebases go to die.
 
+## What to notice
+
+- Primitives are fast and cannot be null; wrappers are needed inside collections.
+- Records generate constructor, getters, \`equals\`, \`hashCode\` and \`toString\`, and are immutable.
+- Code against interfaces, not implementations, so you can swap real dependencies for fakes in tests.
+
+Write a record with a validation compact constructor.
+
 ## Exercise
 
 Write an immutable \`Money\` record with currency and cents, plus \`plus(Money other)\` that rejects mismatched currencies.`,
@@ -268,6 +284,14 @@ Streams are lazy until a terminal operation (\`toList\`, \`sum\`, \`collect\`, \
 
 > \`equals\` and \`hashCode\` must agree. If you override one, override both — otherwise keys vanish from \`HashMap\`.
 
+## What to notice
+
+- Generics are erased at runtime, so you cannot do \`new T[]\` or \`instanceof List<String>\`.
+- Streams are lazy until a terminal operation (\`toList\`, \`sum\`, \`collect\`, \`forEach\`).
+- \`equals\` and \`hashCode\` must agree; override both or keys vanish from \`HashMap\`.
+
+Group a list by a field using \`Collectors.groupingBy\`.
+
 ## Exercise
 
 Group a list of invoices by customer, sum each group with streams, and return the top three customers by total.`,
@@ -344,6 +368,14 @@ Dependencies should point inward: \`api\` may use \`service\`, \`service\` may u
 - Test failure paths as seriously as success paths.
 
 > Java forces you to declare failure. That friction is the feature: callers know what can go wrong, and the compiler checks that they thought about it.
+
+## What to notice
+
+- Checked exceptions force callers to handle or declare failure; unchecked are programming errors.
+- \`try\`-with-resources closes \`AutoCloseable\` objects even on failure — use it for every resource.
+- Never swallow an exception with an empty catch block.
+
+Wrap an \`IOException\` and include the path in the message.
 
 ## Exercise
 
