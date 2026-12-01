@@ -1,5 +1,6 @@
 import React from "react";
 import { CopyButton } from "@/components/CopyButton";
+import { Reveal } from "@/components/Reveal";
 import { RunCode } from "@/components/RunCode";
 
 const RUNNABLE = new Set(["python", "py", "python3", "javascript", "js"]);
@@ -66,7 +67,9 @@ export function Markdown({ source }: { source: string }) {
       }
       i++;
       blocks.push(
-        <CodeBlock key={key++} lang={lang} code={code.join("\n")} />,
+        <Reveal key={key++}>
+          <CodeBlock lang={lang} code={code.join("\n")} />
+        </Reveal>,
       );
       continue;
     }
