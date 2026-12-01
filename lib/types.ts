@@ -15,6 +15,15 @@ export interface Lesson {
   content: string;
 }
 
+/** One question in the end-of-course test, tied to the lesson it checks. */
+export type CourseTestQuestion = {
+  question: string;
+  options: string[];
+  answer: number;
+  explanation: string;
+  lesson: string;
+};
+
 export interface Course {
   slug: string;
   title: string;
@@ -23,7 +32,13 @@ export interface Course {
   level: Level;
   blurb: string;
   description: string;
+  /** Who the course is for; shown on the course page when present. */
+  audience?: string;
   tags: string[];
   outcomes: string[];
   lessons: Lesson[];
+  /** 15–20 mixed questions covering the whole course. */
+  test?: CourseTestQuestion[];
+  /** One-page printable revision sheet, rendered as markdown. */
+  cheatSheet?: string;
 }

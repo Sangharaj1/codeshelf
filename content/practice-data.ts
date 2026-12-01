@@ -64,23 +64,363 @@ export const exerciseHelpData: Record<string, ExerciseHelpEntry> = {
   },
   "dsa/complexity": {
     hint: "Ask what the input grows with: halving the range is logarithmic, a set lookup is constant, a nested pair loop is quadratic.",
-    solution:
-      "Binary search: **O(log n)** — each step halves the search range.\nBuilding a set from a list: **O(n)** — one pass, each insert amortised O(1).\nChecking every pair: **O(n²)** — n(n−1)/2 comparisons.\nMerging two sorted lists: **O(n + m)** — each element is copied once.\n\nJustify each by counting the operations that touch the input, then drop constants.",
+    solution: `Binary search: **O(log n)** — each comparison halves the remaining range.
+Building a set from a list: **O(n)** — one pass, each insert amortised O(1).
+Checking every pair: **O(n²)** — n(n−1)/2 comparisons.
+Merging sorted lists of sizes n and m: **O(n + m)** — each element is copied once.
+
+~~~python
+import time
+
+def has_duplicate_slow(items):
+    for i in range(len(items)):
+        for j in range(i + 1, len(items)):
+            if items[i] == items[j]:
+                return True
+    return False
+
+def has_duplicate_fast(items):
+    seen = set()
+    for item in items:
+        if item in seen:
+            return True
+        seen.add(item)
+    return False
+
+data = list(range(5000))
+start = time.perf_counter()
+print(has_duplicate_fast(data))
+print(f"fast: {time.perf_counter() - start:.4f}s")
+~~~
+The fast version finishes in milliseconds; the slow one takes seconds because it makes about 12.5 million comparisons. Both are correct — the difference is the growth shape, not the logic.`,
   },
   "dsa/arrays-and-two-pointers": {
-    hint: "For two-sum keep a dictionary of value → index; for the longest subarray use a running sum with a shrinking left pointer.",
-    solution:
-      "~~~python\ndef two_sum(nums, target):\n    seen = {}\n    for i, n in enumerate(nums):\n        if target - n in seen:\n            return [seen[target - n], i]\n        seen[n] = i\n    return []\n\ndef longest_at_most(nums, limit):\n    left = total = best = 0\n    for right, n in enumerate(nums):\n        total += n\n        while total > limit:\n            total -= nums[left]\n            left += 1\n        best = max(best, right - left + 1)\n    return best\n~~~\nThe sliding window is O(n) because `left` only moves forward.",
+    hint: "Move the left pointer when the sum is too small and the right when it is too large. For the subarray, shrink the window while the running sum is above the limit.",
+    solution: `~~~python
+def pair_sum_indices(nums, target):
+    left, right = 0, len(nums) - 1
+    while left < right:
+        total = nums[left] + nums[right]
+        if total == target:
+            return [left, right]
+        if total < target:
+            left += 1
+        else:
+            right -= 1
+    return []
+
+def longest_at_most(nums, limit):
+    left = total = best = 0
+    for right, value in enumerate(nums):
+        total += value
+        while total > limit:
+            total -= nums[left]
+            left += 1
+        best = max(best, right - left + 1)
+    return best
+
+print(pair_sum_indices([1, 3, 4, 6, 9], 10))   # [0, 4]
+print(pair_sum_indices([1, 2], 100))            # []
+print(longest_at_most([1, 2, 3], 5))            # 2
+print(longest_at_most([], 5))                   # 0
+~~~
+Both are O(n). The pair version discards one candidate per step; the window's left pointer only moves forward, so each element enters and leaves once.`,
+  },
+  "dsa/strings": {
+    hint: "Translate punctuation away, lowercase, then split. For rotation, a string is a rotation of another exactly when it appears inside the doubled original.",
+    solution: `~~~python
+import string
+
+def word_frequencies(text):
+    counts = {}
+    cleaned = text.lower().translate(
+        str.maketrans("", "", string.punctuation)
+    )
+    for word in cleaned.split():
+        counts[word] = counts.get(word, 0) + 1
+    return counts
+
+def is_rotation(a, b):
+    return len(a) == len(b) and b in a + a
+
+print(word_frequencies("The cat, the dog!"))
+# {'the': 2, 'cat': 1, 'dog': 1}
+print(is_rotation("waterbottle", "erbottlewat"))   # True
+print(is_rotation("abc", "acb"))                   # False
+print(is_rotation("", ""))                         # True
+~~~
+The length check is essential: without it an empty string is a rotation of everything. The doubled-string test works because every rotation of a is a substring of a + a, and the search is linear in the length.`,
+  },
+  "dsa/recursion": {
+    hint: "For digits, take n % 10 and recurse on n // 10. For stairs, the answer for n depends on the answers for n − 1 and n − 2, so cache them.",
+    solution: `~~~python
+def sum_digits(n):
+    n = abs(n)
+    if n < 10:
+        return n
+    return n % 10 + sum_digits(n // 10)
+
+def climb(n, memo=None):
+    memo = {} if memo is None else memo
+    if n <= 2:
+        return n
+    if n not in memo:
+        memo[n] = climb(n - 1, memo) + climb(n - 2, memo)
+    return memo[n]
+
+print(sum_digits(1234))   # 10
+print(sum_digits(0))      # 0
+print(climb(5))           # 8
+print(climb(1))           # 1
+~~~
+Both are linear in n. The stairs recurrence is the Fibonacci recurrence shifted by one: the last move is either one step or two, so the number of ways is the sum of the ways to reach the two previous stairs. Without the cache that recursion would branch exponentially.`,
+  },
+  "dsa/basic-math": {
+    hint: "Divide out each prime completely before moving on. Fold Euclid over the list, and clear the lowest set bit with n &= n - 1 to count bits.",
+    solution: `~~~python
+def prime_factors(n):
+    factors = []
+    divisor = 2
+    while divisor * divisor <= n:
+        while n % divisor == 0:
+            factors.append(divisor)
+            n //= divisor
+        divisor += 1 if divisor == 2 else 2
+    if n > 1:
+        factors.append(n)
+    return factors
+
+def gcd(a, b):
+    while b:
+        a, b = b, a % b
+    return a
+
+def gcd_of_list(numbers):
+    result = 0
+    for value in numbers:
+        result = gcd(result, abs(value))
+    return result
+
+def count_set_bits(n):
+    count = 0
+    while n:
+        n &= n - 1
+        count += 1
+    return count
+
+print(prime_factors(84))            # [2, 2, 3, 7]
+print(prime_factors(97))            # [97]
+print(gcd_of_list([12, 18, 30]))    # 6
+print(count_set_bits(13))           # 3
+~~~
+Factorisation is O(√n). Starting gcd from 0 is safe because gcd(0, x) = x. Clearing the lowest set bit runs once per set bit, so it is O(number of 1 bits) rather than O(32).`,
+  },
+  "dsa/binary-search": {
+    hint: "Run the lower-bound search twice: once for the target and once for target + 1 as the first value greater than the target.",
+    solution: `~~~python
+import bisect
+
+def first_last(nums, target):
+    left = bisect.bisect_left(nums, target)
+    right = bisect.bisect_right(nums, target)
+    if left == right:
+        return [-1, -1]
+    return [left, right - 1]
+
+def count_occurrences(nums, target):
+    return bisect.bisect_right(nums, target) - bisect.bisect_left(nums, target)
+
+nums = [1, 2, 2, 2, 3]
+print(first_last(nums, 2))          # [1, 3]
+print(first_last(nums, 5))          # [-1, -1]
+print(count_occurrences(nums, 2))   # 3
+print(first_last([7, 7, 7], 7))     # [0, 2]
+print(first_last([], 1))            # [-1, -1]
+~~~
+The two bisect calls are each O(log n). When the lower and upper bounds are equal, the value is absent, so the range is empty and the answer is [-1, -1]. The count is simply the width of that range.`,
+  },
+  "dsa/sorting": {
+    hint: "Return a key tuple (age, name) so Python compares age first and breaks ties alphabetically. For merge sort, reuse the merge step and test against sorted on random data.",
+    solution: `~~~python
+def sort_people(people):
+    return sorted(people, key=lambda person: (person[1], person[0]))
+
+def merge(left, right):
+    out = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            out.append(left[i])
+            i += 1
+        else:
+            out.append(right[j])
+            j += 1
+    out.extend(left[i:])
+    out.extend(right[j:])
+    return out
+
+def merge_sort(values):
+    if len(values) <= 1:
+        return values[:]
+    mid = len(values) // 2
+    return merge(merge_sort(values[:mid]), merge_sort(values[mid:]))
+
+import random
+
+random.seed(0)
+for _ in range(100):
+    data = [random.randint(-20, 20) for _ in range(random.randint(0, 20))]
+    assert merge_sort(data) == sorted(data)
+
+people = [("Ada", 36), ("Grace", 45), ("Alan", 41), ("Zoe", 41)]
+print(sort_people(people))
+# [('Ada', 36), ('Alan', 41), ('Zoe', 41), ('Grace', 45)]
+print("merge sort matches sorted on 100 random lists")
+~~~
+The key tuple is compared lexicographically, so age decides first and name breaks ties. sorted returns a new list, so people is untouched. The assertion loop is the test you should run whenever you write a sort by hand.`,
   },
   "dsa/hashing-and-stacks": {
-    hint: "Count characters in a dictionary for the first unique one; for postfix, push operands and pop two for each operator.",
-    solution:
-      "~~~python\ndef first_unique(text):\n    counts = {}\n    for ch in text:\n        counts[ch] = counts.get(ch, 0) + 1\n    for ch in text:\n        if counts[ch] == 1:\n            return ch\n    return None\n\ndef eval_postfix(expr):\n    stack = []\n    for token in expr.split():\n        if token in {\"+\", \"-\", \"*\", \"/\"}:\n            b, a = stack.pop(), stack.pop()\n            stack.append({\"+\": a + b, \"-\": a - b, \"*\": a * b, \"/\": a / b}[token])\n        else:\n            stack.append(float(token))\n    return stack[-1]\n~~~\nBoth are O(n); the second pass over `text` is what keeps it linear instead of O(n²).",
+    hint: "Count characters in a dictionary, then walk the string again and return the first character whose count is one. For postfix, push operands and pop two for each operator.",
+    solution: `~~~python
+def first_unique(text):
+    counts = {}
+    for char in text:
+        counts[char] = counts.get(char, 0) + 1
+    for char in text:
+        if counts[char] == 1:
+            return char
+    return None
+
+def eval_postfix(expr):
+    stack = []
+    for token in expr.split():
+        if token in {"+", "-", "*", "/"}:
+            b = stack.pop()
+            a = stack.pop()
+            if token == "+":
+                stack.append(a + b)
+            elif token == "-":
+                stack.append(a - b)
+            elif token == "*":
+                stack.append(a * b)
+            else:
+                stack.append(a / b)
+        else:
+            stack.append(float(token))
+    return stack[-1] if stack else None
+
+print(first_unique("swiss"))        # w
+print(first_unique("aabb"))         # None
+print(eval_postfix("3 4 + 2 *"))    # 14.0
+print(eval_postfix(""))             # None
+~~~
+Both are O(n). The second pass over the string is what preserves order: counting alone cannot tell you which character came first. The postfix evaluator pops the right operand first, which matters for subtraction and division.`,
   },
   "dsa/trees-and-graphs": {
-    hint: "BFS keeps a queue and a parent map; cycle detection in a directed graph needs a `visiting` set alongside `visited`.",
-    solution:
-      "~~~python\nfrom collections import deque\n\ndef shortest_path(graph, start, goal):\n    queue, parent = deque([start]), {start: None}\n    while queue:\n        node = queue.popleft()\n        if node == goal:\n            path = []\n            while node is not None:\n                path.append(node)\n                node = parent[node]\n            return path[::-1]\n        for nxt in graph[node]:\n            if nxt not in parent:\n                parent[nxt] = node\n                queue.append(nxt)\n    return None\n\ndef has_cycle(graph):\n    visiting, done = set(), set()\n    def dfs(node):\n        if node in visiting:\n            return True\n        if node in done:\n            return False\n        visiting.add(node)\n        for nxt in graph[node]:\n            if dfs(nxt):\n                return True\n        visiting.discard(node)\n        done.add(node)\n        return False\n    return any(dfs(n) for n in graph if n not in done)\n~~~\nThe `visiting` set distinguishes a back edge (a cycle) from a node reached twice through different paths.",
+    hint: "BFS keeps a queue and a parent map; cycle detection in a directed graph needs a visiting set for the current path alongside a done set for finished nodes.",
+    solution: `~~~python
+from collections import deque
+
+def shortest_path(graph, start, goal):
+    queue = deque([start])
+    parent = {start: None}
+    while queue:
+        node = queue.popleft()
+        if node == goal:
+            path = []
+            while node is not None:
+                path.append(node)
+                node = parent[node]
+            return path[::-1]
+        for neighbour in graph[node]:
+            if neighbour not in parent:
+                parent[neighbour] = node
+                queue.append(neighbour)
+    return None
+
+def has_cycle(graph):
+    visiting, done = set(), set()
+
+    def dfs(node):
+        if node in visiting:
+            return True
+        if node in done:
+            return False
+        visiting.add(node)
+        for neighbour in graph[node]:
+            if dfs(neighbour):
+                return True
+        visiting.discard(node)
+        done.add(node)
+        return False
+
+    return any(dfs(node) for node in graph if node not in done)
+
+graph = {"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": []}
+print(shortest_path(graph, "a", "d"))   # ['a', 'b', 'd']
+print(shortest_path(graph, "d", "a"))   # None
+print(has_cycle(graph))                 # False
+print(has_cycle({"a": ["b"], "b": ["a"]}))  # True
+~~~
+The parent map is what lets BFS reconstruct the route rather than only report a distance. In the cycle check, a node already on the current path is a back edge, while a node in done is a different branch that has already been cleared.`,
+  },
+  "dsa/project-practice-set": {
+    hint: "Accumulate two dictionaries: one for attempt counts per pattern and one for how many needed the solution. Divide to get the average and the failure share.",
+    solution: `~~~python
+from dataclasses import dataclass
+
+@dataclass
+class Attempt:
+    problem: str
+    pattern: str
+    minutes: int
+    solved: bool
+    needed_solution: bool = False
+
+def summary(attempts):
+    solved = [a for a in attempts if a.solved]
+    if not solved:
+        return {"solved": 0, "minutes": 0, "average": 0}
+    return {
+        "solved": len(solved),
+        "minutes": sum(a.minutes for a in attempts),
+        "average": round(sum(a.minutes for a in solved) / len(solved), 1),
+    }
+
+def average_minutes_by_pattern(attempts):
+    totals, counts = {}, {}
+    for attempt in attempts:
+        totals[attempt.pattern] = totals.get(attempt.pattern, 0) + attempt.minutes
+        counts[attempt.pattern] = counts.get(attempt.pattern, 0) + 1
+    return {
+        pattern: round(totals[pattern] / counts[pattern], 1)
+        for pattern in totals
+    }
+
+def weakest_pattern(attempts):
+    totals, needed = {}, {}
+    for attempt in attempts:
+        totals[attempt.pattern] = totals.get(attempt.pattern, 0) + 1
+        if attempt.needed_solution:
+            needed[attempt.pattern] = needed.get(attempt.pattern, 0) + 1
+    if not needed:
+        return None
+    return max(
+        needed,
+        key=lambda pattern: needed[pattern] / totals[pattern],
+    )
+
+attempts = [
+    Attempt("Two Sum", "hashing", 18, True),
+    Attempt("Contains Duplicate", "hashing", 12, True, True),
+    Attempt("3Sum", "two pointers", 31, False, True),
+]
+
+print(summary(attempts))
+print(average_minutes_by_pattern(attempts))
+print(weakest_pattern(attempts))
+~~~
+Both reports are O(n) in the number of attempts. The weakest pattern is the one with the highest share of attempts that needed the solution, not the one with the most attempts — volume and difficulty are different signals.`,
   },
   "git/basics": {
     hint: "`git log --oneline --stat` shows each commit's files; `git show <sha>` gives the full diff.",

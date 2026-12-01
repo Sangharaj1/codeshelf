@@ -2125,3 +2125,127 @@ p {
     padding: 20px 18px;
   }
 }
+
+/* ---------- Course test ---------- */
+.test-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.test-note {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.test-summary {
+  margin-top: 24px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.test-summary strong {
+  display: block;
+  font-family: var(--serif);
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+
+.test-summary p {
+  margin: 6px 0 10px;
+}
+
+.test-links {
+  margin: 0 0 14px;
+  padding-left: 20px;
+}
+
+.test-links a {
+  color: var(--accent-ink);
+  text-decoration: underline;
+}
+
+/* ---------- Cheat sheet ---------- */
+.cheatsheet-page {
+  max-width: 940px;
+  padding-top: 48px;
+  padding-bottom: 80px;
+}
+
+.cheatsheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 18px;
+  margin-bottom: 26px;
+}
+
+.cheatsheet-head h1 {
+  margin: 8px 0 6px;
+}
+
+.cheatsheet-head p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.cheatsheet-page .prose h2 {
+  margin-top: 30px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 22px;
+}
+
+.cheatsheet-page .prose h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.cheatsheet-page .prose ul {
+  margin: 0 0 14px;
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .cheatsheet-actions,
+  .step-before {
+    display: none !important;
+  }
+
+  .cheatsheet-page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .cheatsheet-head {
+    margin-bottom: 14px;
+  }
+
+  .cheatsheet-page .prose {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .cheatsheet-page .prose h2 {
+    margin-top: 14px;
+    padding-top: 10px;
+    font-size: 15px;
+  }
+
+  .cheatsheet-page .code-block {
+    box-shadow: none;
+  }
+
+  .cheatsheet-page a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

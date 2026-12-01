@@ -37,7 +37,8 @@ function inline(text: string, keyPrefix = "i"): React.ReactNode[] {
   return nodes;
 }
 
-const BLOCK_START = /^(#{1,3}\s|~~~|```|>\s?|[-*]\s|\d+\.\s)/;
+const BLOCK_START =
+  /^(#{1,3}\s|~~~|```|:::\s*answer|>\s?|[-*]\s|\d+\.\s)/;
 
 export function Markdown({ source }: { source: string }) {
   const lines = source.replace(/\r\n/g, "\n").trim().split("\n");
@@ -83,6 +84,25 @@ export function Markdown({ source }: { source: string }) {
     if (line.startsWith("# ")) {
       blocks.push(<h2 key={key++}>{inline(line.slice(2))}</h2>);
       i++;
+      continue;
+    }
+
+    if (line.trim() === ":::answer") {
+      i++;
+      const answer: string[] = [];
+      while (i < lines.length && lines[i].trim() !== ":::") {
+        answer.push(lines[i]);
+        i++;
+      }
+      i++; // closing :::
+      blocks.push(
+        <details key={key++} className="reveal">
+          <summary>Show answer</summary>
+          <div className="reveal-body">
+            <Markdown source={answer.join("\n")} />
+          </div>
+        </details>,
+      );
       continue;
     }
 

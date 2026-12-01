@@ -26,6 +26,32 @@ function seededShuffle<T>(items: T[], seed: number): T[] {
   return result;
 }
 
+/**
+ * Shuffle options and remap the answer index. The seed comes from the
+ * question text so server rendering and client re-renders agree, while
+ * correct answers still spread across A–D.
+ */
+export function prepareQuestion(
+  question: string,
+  options: string[],
+  answer: number,
+  explanation: string,
+): QuizQuestion {
+  const order = seededShuffle(
+    options.map((_, index) => index),
+    hashString(question),
+  );
+  const shuffledOptions = order.map((index) => options[index]);
+  const shuffledAnswer = order.indexOf(answer);
+
+  return {
+    question,
+    options: shuffledOptions,
+    answer: shuffledAnswer >= 0 ? shuffledAnswer : 0,
+    explanation,
+  };
+}
+
 export function getQuiz(
   courseSlug: string,
   lessonSlug: string,
@@ -37,22 +63,11 @@ export function getQuiz(
     const explanation = rest.pop() ?? "";
     const answer = Number(rest.pop() ?? 0);
     const options = rest;
-    const safeAnswer = Number.isFinite(answer) ? answer : 0;
-
-    // Spread correct answers across A-D instead of always landing on A.
-    // The shuffle is deterministic per question so SSR and re-renders agree.
-    const order = seededShuffle(
-      options.map((_, i) => i),
-      hashString(question),
-    );
-    const shuffledOptions = order.map((i) => options[i]);
-    const shuffledAnswer = order.indexOf(safeAnswer);
-
-    return {
+    return prepareQuestion(
       question,
-      options: shuffledOptions,
-      answer: shuffledAnswer >= 0 ? shuffledAnswer : 0,
+      options,
+      Number.isFinite(answer) ? answer : 0,
       explanation,
-    };
+    );
   });
 }

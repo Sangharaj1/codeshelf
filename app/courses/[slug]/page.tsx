@@ -84,6 +84,13 @@ export default async function CoursePage({
         </div>
 
         <aside style={{ display: "grid", gap: 20, alignContent: "start" }}>
+          {course.audience && (
+            <div className="panel">
+              <h2>Who it is for</h2>
+              <p className="panel-text">{course.audience}</p>
+            </div>
+          )}
+
           <div className="panel">
             <h2>After this course</h2>
             <ul className="outcomes">
@@ -144,6 +151,34 @@ export default async function CoursePage({
               </Link>
             )}
           </div>
+
+          {(course.test?.length || course.cheatSheet) && (
+            <div className="panel">
+              <h2>Test yourself</h2>
+              <ul className="outcomes">
+                {course.test?.length ? (
+                  <li>
+                    <span className="check" aria-hidden="true">
+                      ✓
+                    </span>
+                    <Link href={`/courses/${course.slug}/test`}>
+                      {course.test.length}-question course test
+                    </Link>
+                  </li>
+                ) : null}
+                {course.cheatSheet && (
+                  <li>
+                    <span className="check" aria-hidden="true">
+                      ✓
+                    </span>
+                    <Link href={`/courses/${course.slug}/cheatsheet`}>
+                      Printable cheat sheet
+                    </Link>
+                  </li>
+                )}
+              </ul>
+            </div>
+          )}
 
           {before.length > 0 && (
             <div className="panel">
