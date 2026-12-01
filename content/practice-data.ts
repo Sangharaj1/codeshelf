@@ -1,7 +1,10 @@
 export type ExerciseHelpEntry = { hint: string; solution: string };
 
 /** Keyed by `${courseSlug}/${lessonSlug}`. */
+import { dsaIntermediateHelp } from "./practice-data-dsa-intermediate";
+
 export const exerciseHelpData: Record<string, ExerciseHelpEntry> = {
+  ...dsaIntermediateHelp,
   "c/compilation": {
     hint: "Build with warnings first, then look at the preprocessor output: every line beginning with `#` came from a header.",
     solution:

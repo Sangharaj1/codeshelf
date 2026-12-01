@@ -18,6 +18,7 @@ import { react } from "@/content/react";
 import { nodejs } from "@/content/nodejs";
 import { sql } from "@/content/sql";
 import { dsa } from "@/content/dsa";
+import { dsaIntermediate } from "@/content/dsa-intermediate";
 import { git } from "@/content/git";
 import { linuxBash } from "@/content/linux-bash";
 import { dbmsTheory } from "@/content/dbms-theory";
@@ -51,6 +52,7 @@ export const courses: Course[] = [
   nodejs,
   sql,
   dsa,
+  dsaIntermediate,
   git,
   linuxBash,
   dbmsTheory,

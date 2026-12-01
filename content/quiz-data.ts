@@ -2,7 +2,10 @@
  * Compact quiz rows: "question|option A|option B|option C|option D|answerIndex|explanation"
  * Keyed by `${courseSlug}/${lessonSlug}`.
  */
+import { dsaIntermediateQuiz } from "./quiz-data-dsa-intermediate";
+
 export const quizData: Record<string, string[]> = {
+  ...dsaIntermediateQuiz,
   "c/compilation": [
     "Which gcc flag turns warnings into build failures?|-Wall|-Werror|-O2|-g|1|`-Werror` promotes every warning to an error, so the build stops instead of shipping suspicious code.",
     "Which stage turns object files into an executable?|Preprocessing|Compiling|Assembling|Linking|3|The linker resolves symbols between object files and libraries and produces the final binary.",

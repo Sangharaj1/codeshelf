@@ -144,6 +144,12 @@ export const paths: LearningPath[] = [
         courses: ["dsa"],
       },
       {
+        title: "DSA — intermediate patterns",
+        detail:
+          "Prefix sums, deeper windows, monotonic stacks and deques, linked lists, trees, heaps and graph traversal.",
+        courses: ["dsa-intermediate"],
+      },
+      {
         title: "OOP concepts",
         detail:
           "Classes, inheritance, composition, interfaces and the SOLID questions that follow the coding round.",
