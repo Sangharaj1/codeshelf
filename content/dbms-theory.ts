@@ -80,6 +80,13 @@ Selection (σ) is WHERE, projection (π) is the column list, join (⋈) is JOIN,
 
 > A table without a key is a spreadsheet. Declare the key, then let the database enforce it.
 
+## What to notice
+
+- A relation is a set, so row order and duplicate rows are meaningless — a key is how two rows are told apart.
+- A candidate key must be minimal, which is why most schemas use a small surrogate id plus a \`UNIQUE\` constraint on the natural key.
+- \`= NULL\` never matches, because NULL means unknown and the comparison returns unknown rather than true.
+- \`UNIQUE\` permits several NULLs, since two unknowns are not known to be equal — add \`NOT NULL\` when absence is not meaningful.
+
 ## Exercise
 
 Model a library: members, books (isbn, title, author), copies (each physical copy has a barcode) and loans. Give every table a primary key, add the foreign keys and constraints that stop a loan pointing at a missing copy, and write two queries: all overdue loans with the member's email, and every book that has never been borrowed.`,
@@ -144,6 +151,14 @@ Denormalise deliberately, keep one source of truth, and write down how the copy 
 4. Only then consider a denormalised read model, as a separate, derived structure.
 
 > Normal forms are not a score to maximise. They are a checklist for the question "can this fact ever be wrong in two places at once?"
+
+## What to notice
+
+- The insert, update and delete anomalies are the real argument for normalisation: one fact stored twice eventually disagrees with itself.
+- 1NF means one atomic value per column, so a comma-separated list belongs in its own table.
+- 3NF is the sentence worth memorising: every non-key attribute depends on the key, the whole key, and nothing but the key.
+- BCNF tightens that to every determinant being a candidate key; 3NF tolerates an exception when the dependent column is itself part of a key.
+- Denormalise on purpose, keep one source of truth, and document how the copy stays in sync.
 
 ## Exercise
 
@@ -220,6 +235,13 @@ Two transactions each hold a lock the other wants. The database detects the cycl
 
 > Choose the weakest isolation level that prevents the anomalies your code cannot tolerate. Serializable everywhere is simple to reason about and expensive to run.
 
+## What to notice
+
+- Atomicity comes from the write-ahead log and its undo records, while durability comes from flushing that log before COMMIT returns.
+- Read committed is PostgreSQL's default and it still allows a row to change between two reads in the same transaction.
+- Serializable resolves conflicts by failing one transaction with a serialization error, so the correct response is to retry the whole transaction.
+- Deadlocks shrink when transactions touch rows in a consistent order and never wait on a user inside a transaction.
+
 ## Exercise
 
 Write a transfer function that moves money between two accounts inside one transaction, checks that the source balance stays non-negative, and retries on serialization failure. Then explain which isolation level you chose and why read committed is not enough for the balance check.`,
@@ -276,6 +298,13 @@ SELECT * FROM orders WHERE user_id = 42 ORDER BY created_at DESC LIMIT 10;
 Look for \`Seq Scan\` on a large table, a row estimate wildly different from the actual count (run \`ANALYZE\`), and \`Buffers: read\` far above \`hit\`. Those three numbers explain most slow queries.
 
 > Indexes trade write speed and disk for read speed. Add one because a query needs it, and verify with the plan that it is used.
+
+## What to notice
+
+- Query cost is measured in pages touched, not rows returned, and an index is what turns thousands of page reads into a handful.
+- A B+ tree stays three or four levels deep because each node fans out to hundreds of children, and its linked leaves make ranges cheap.
+- Composite indexes are usable left to right, so \`(user_id, created_at)\` cannot serve a query that filters on \`created_at\` alone.
+- A covering index answers from the index without touching the table, and a partial index stays small by indexing only the rows you query.
 
 ## Exercise
 

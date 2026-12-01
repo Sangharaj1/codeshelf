@@ -101,6 +101,13 @@ Two objects can be equal without being the same object. \`is\` compares identity
 
 > If a class has no behaviour — only public fields and getters — it is a data record. That is fine; do not dress it up as a service.
 
+## What to notice
+
+- A constructor that leaves the object valid is what spares every method a defensive check forever.
+- A mutable class attribute is shared by every instance, so \`items = []\` on the class is a bug rather than a default.
+- \`is\` compares identity and \`==\` compares value, and defining \`__eq__\` without \`__hash__\` makes a Python object unhashable.
+- A class with no behaviour is a data record — perfectly fine, but do not dress it up as a service.
+
 ## Exercise
 
 Write a \`Rectangle\` class with width and height, a constructor that rejects non-positive values, methods for area and perimeter, and a class method \`square(size)\`. Then add a \`__eq__\` so two rectangles with the same dimensions compare equal, and explain why the class should or should not be immutable.`,
@@ -206,6 +213,13 @@ Java, C# and C++ have real access modifiers (\`private\`, \`protected\`). Python
 
 > Every public field is a promise that no rule will ever need to apply to it. Make few promises.
 
+## What to notice
+
+- Encapsulation exposes behaviour rather than data, so a private field with a plain getter and setter is a public field with extra steps.
+- A property with no setter is the cheapest invariant: the value changes only by constructing a new valid object.
+- "Tell, don't ask" keeps the rule inside \`withdraw\`, where no caller can forget the check.
+- A frozen value object is safe to share, usable as a dictionary key, and impossible to mutate by accident.
+
 ## Exercise
 
 Model a \`ShoppingCart\` that holds line items with a product id, unit price and quantity. The cart's total must always equal the sum of the lines, quantities must be positive, and adding the same product twice must merge the quantities. Keep the fields private, expose a read-only view of the items, and explain which invariant each method protects.`,
@@ -276,6 +290,13 @@ The classic bad example is \`Square extends Rectangle\`: a square that overrides
 
 > Prefer programming to an interface: depend on what an object can do, not on which class it is.
 
+## What to notice
+
+- The loop over shapes never asks what type each one is, which is exactly why a new shape needs no edit there.
+- An override must keep the contract: accept more and return less, never the reverse.
+- Python has no overloading — default arguments or \`*args\` do the job a Java overload would.
+- \`Square extends Rectangle\` fails the is-a test at the level of behaviour, not vocabulary, because the setters break the parent's contract.
+
 ## Exercise
 
 Design a payment system with a \`PaymentMethod\` interface exposing \`pay(amount_cents) -> Receipt\`, and three implementations: card, bank transfer and wallet. Write a checkout function that accepts any payment method and never checks its type. Then explain why adding a fourth method later should not require editing checkout.`,
@@ -343,6 +364,13 @@ Every interface is a cost: another file, another indirection, another thing to n
 5. Is the inheritance real is-a, or just shared code?
 
 > Design patterns are names for solutions that already worked. Learn the problem first; the pattern is a consequence, not a goal.
+
+## What to notice
+
+- \`OrderService\` has a logger instead of being one, which is what lets a test pass a fake and swap behaviour without a hierarchy.
+- SOLID in one line each: one reason to change, extend without editing, a subtype must substitute, small interfaces, depend on abstractions.
+- Constructor parameters are dependency injection; a container is an optimisation for large graphs, not a design requirement.
+- Every interface costs a file and an indirection, so introduce one when a second implementation exists or a boundary protects policy from infrastructure.
 
 ## Exercise
 

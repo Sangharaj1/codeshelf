@@ -77,6 +77,13 @@ Saving registers, switching stacks, and (for processes) swapping page tables and
 
 > Concurrency is dealing with many things at once; parallelism is doing many things at once. A single core is concurrent, never parallel.
 
+## What to notice
+
+- \`fork\` copies the address space, \`exec\` replaces it with a new program, and \`waitpid\` reaps the exit status.
+- Threads share the address space, heap, globals and descriptors, but each keeps its own stack, registers and program counter.
+- A process context switch also swaps page tables and loses TLB entries, which is why threads are the cheaper unit.
+- A race condition depends on timing, so it can pass a thousand tests and still fail in production — the mutex is the fix, not more testing.
+
 ## Exercise
 
 Write a C program that forks three children, has each sleep for a different number of seconds, and prints "child N finished" as each exits. The parent waits for all three and prints the total elapsed time. Then change it to use three threads and explain which version shares more state — and which is harder to crash the whole process.`,
@@ -129,6 +136,13 @@ CFS (and its successor EEVDF) tracks **virtual runtime**: each runnable task acc
 Interactive workloads want low latency, batch workloads want throughput, and real-time tasks need a deadline guarantee. Linux exposes SCHED_FIFO and SCHED_RR policies for that, and they can starve everything else — which is why you need privileges to use them.
 
 > You cannot optimise all metrics at once. Decide whether the machine is optimising for a human waiting on a click or for a batch finishing by morning.
+
+## What to notice
+
+- FCFS is non-preemptive and suffers the convoy effect: one long job delays every short job behind it.
+- Shortest job first provably minimises average waiting time, but only because it assumes burst lengths you have to predict from history.
+- Round robin bounds response time, provided the quantum is much larger than a context switch.
+- Linux's CFS picks the smallest virtual runtime weighted by nice value, so there is no fixed quantum to tune.
 
 ## Exercise
 
@@ -183,6 +197,13 @@ That costs microseconds for a cached file page and milliseconds for a swap-in. *
 
 > Virtual memory buys isolation and overcommit, and charges you in page faults. A machine at 100% memory is not full; a machine at 100% memory with a growing fault rate is thrashing.
 
+## What to notice
+
+- With 4 KB pages the low 12 bits of a virtual address are the offset and the rest is the page number.
+- A TLB miss costs a page walk, and switching processes flushes or tags the TLB — that is the real price of a process switch.
+- A page fault is normal: allocate or evict a frame, load the page, update the table, then restart the instruction.
+- Copy-on-write makes \`fork\` cheap until either side writes, which is exactly when a large process suddenly costs its full size.
+
 ## Exercise
 
 A system has 4 KB pages and a 32-bit virtual address space. Compute the number of page table entries for a single-level table, then explain what a multi-level table saves. Finally, describe what happens — step by step — when a process reads an address whose page is on disk, and why the instruction has to be restarted afterwards.`,
@@ -233,6 +254,13 @@ Three descriptors are open from the start: 0 stdin, 1 stdout, 2 stderr. Leaking 
 **Buffering** matters too: a 4 KB write to a file goes to the page cache and returns immediately; \`fsync\` is what makes it durable, and it is orders of magnitude slower. That is why databases batch commits.
 
 > Most deadlocks in real code are not exotic — they are two functions taking the same two locks in opposite orders.
+
+## What to notice
+
+- Deadlock needs all four Coffman conditions at once, so breaking any single one makes it impossible.
+- Acquiring locks in one global order breaks circular wait and is the cheapest fix available in application code.
+- \`epoll\` and \`kqueue\` report readiness, which is how one thread serves tens of thousands of connections.
+- \`write\` returns once the data is in the page cache while \`fsync\` makes it durable, and leaked descriptors end in "too many open files".
 
 ## Exercise
 
