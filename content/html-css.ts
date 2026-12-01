@@ -113,6 +113,13 @@ A link navigates; a button performs an action. Using a \`<div onclick>\` breaks 
 
 > If a screen reader would read your markup and hear "group group group link link", the page is div soup. Semantic elements are free accessibility.
 
+## What to notice
+
+- \`<div>\` and \`<span>\` carry no meaning; header, nav, main, article and section give screen readers and search engines a structure.
+- A link navigates and a button performs an action — \`<div onclick>\` loses keyboard access and the screen-reader role.
+- \`alt\` describes the image for someone who cannot see it, decorative images take \`alt=""\`, and width/height reserve space before the image loads.
+- One \`h1\` per page, no skipped heading levels, and \`lang\` on \`<html>\` so the text is pronounced correctly.
+
 ## Exercise
 
 Mark up a blog post using header, nav, main, article, section, aside, figure and footer. Check it with the browser's accessibility tree.`,
@@ -203,6 +210,13 @@ With \`border-box\`, \`width\` includes padding and border, which is what you al
 Vertical margins between siblings collapse to the larger of the two. That is why a heading's \`margin-top\` seems to escape its container. Padding, borders or flex/grid contexts prevent it.
 
 > Debug a layout by adding a temporary \`outline: 1px solid red\` to the element. Outlines do not affect layout; borders do.
+
+## What to notice
+
+- Specificity breaks the tie: inline beats id, id beats class, class beats element, and source order decides the rest.
+- With \`box-sizing: border-box\`, a declared \`width\` already contains padding and border, which is why the card stays 320px.
+- Vertical margins between siblings collapse to the larger of the two — the reason a heading's \`margin-top\` can escape its container.
+- \`display: none\` removes the element from layout while \`visibility: hidden\` keeps its space.
 
 ## Exercise
 
@@ -310,6 +324,13 @@ Placing items:
 ~~~
 
 > Avoid fixed heights on content containers. Let content define height, and use \`min-height\` when you need a floor.
+
+## What to notice
+
+- \`justify-content\` distributes space along the main axis; \`align-items\` aligns on the cross axis.
+- \`flex: 1 1 240px\` with \`flex-wrap: wrap\` produces a responsive card row without a single media query.
+- \`repeat(auto-fill, minmax(240px, 1fr))\` fits as many equal columns as the container allows.
+- \`place-items: center\` on a grid container centres a single child both ways, which replaces the old absolute-positioning tricks.
 
 ## Exercise
 
@@ -424,6 +445,13 @@ button {
 ~~~
 
 > Test at 320px wide and at 200% zoom. If the page still works, it works for almost everyone.
+
+## What to notice
+
+- Mobile first means base styles target the narrow screen and \`min-width\` queries add complexity as space appears.
+- \`clamp(min, preferred, max)\` removes most typography breakpoints, and \`min(100% - 2rem, 1120px)\` does the same for containers.
+- Every input needs a \`<label for>\`; a placeholder is not a label and disappears as soon as typing starts.
+- Restyle focus with \`:focus-visible\` instead of removing the outline, and keep touch targets at least 44px tall.
 
 ## Exercise
 

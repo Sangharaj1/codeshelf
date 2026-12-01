@@ -92,6 +92,13 @@ A clone includes the full history and a remote named \`origin\`.
 
 > Commit early and often, in small logical pieces. There is no cost to many commits, and a large unreadable one is a permanent cost.
 
+## What to notice
+
+- The three areas — working directory, staging area, repository — explain almost every command you will type.
+- \`git add\` stages a snapshot of the file as it is now; editing afterwards leaves the newer edit unstaged.
+- \`.gitignore\` only affects untracked files, and a committed secret stays in history, so rotate it rather than deleting the line.
+- A good message completes "when applied, this commit will…" — the history is a tool you will search later.
+
 ## Exercise
 
 Initialise a repository, create a \`.gitignore\`, make three commits with meaningful messages, then inspect the history and the diff of each commit.`,
@@ -175,6 +182,13 @@ Useful for switching tasks, but long-lived stashes get forgotten. Commit to a sc
 
 > Branch names are documentation: \`fix/duplicate-progress\` tells a reviewer what to expect; \`test2\` does not.
 
+## What to notice
+
+- A branch is a pointer to a commit, which is why creating and switching is instant and free.
+- A merge fast-forwards when the target has not moved, and creates a merge commit only when both branches advanced.
+- Rebase rewrites commit hashes, so rebase branches only you have pushed; merge branches others already pulled.
+- A conflict is resolved by editing to the final content, deleting the markers, then \`git add\` and \`git commit\`.
+
 ## Exercise
 
 Create a branch, change a line, commit, switch to main, change the same line differently, commit, then merge and resolve the conflict deliberately.`,
@@ -249,6 +263,13 @@ On projects you cannot push to, fork the repository, push to your fork, and open
 Most teams protect \`main\`: no direct pushes, required review, required CI checks. Respect the rules — the point is that main is always deployable.
 
 > Pull before you start, pull before you push, and read the diff before you commit. Those three habits prevent most Git pain.
+
+## What to notice
+
+- \`git fetch\` downloads without touching your branch; \`git pull\` is fetch plus merge, which is why it can conflict.
+- \`-u\` on the first push sets the upstream, so later \`git push\` and \`git pull\` need no arguments.
+- \`--force-with-lease\` refuses to overwrite commits you have not seen, while \`--force\` happily does.
+- A PR that states what changed, why, and how to test it gets a real review; a 2000-line PR gets an approval.
 
 ## Exercise
 
@@ -333,6 +354,13 @@ git cherry-pick abc1234
 Useful for backporting a fix to a release branch. Overuse leads to duplicated commits and confusing history.
 
 > Before any destructive command, run \`git status\` and \`git stash\` or commit. A checkpoint costs nothing; a lost day costs a lot.
+
+## What to notice
+
+- \`git restore --staged\` unstages a file, while \`git restore\` throws the edits away for good.
+- \`git revert\` adds a commit that undoes a change, which is the safe tool once the commit is published.
+- \`git reset --hard\` deletes work, and \`git reflog\` is the record that usually brings it back.
+- Amend or rebase only commits you have not pushed, because both rewrite the hash others may already reference.
 
 ## Exercise
 

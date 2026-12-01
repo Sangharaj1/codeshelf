@@ -111,6 +111,14 @@ cd app && npm install && npm run dev
 
 > A component should do one thing. If the return statement needs a comment to explain its sections, split it into child components.
 
+## What to notice
+
+- A component is a function that returns JSX, and its name must be capitalised or JSX treats it as an HTML tag.
+- React uses \`className\` and \`htmlFor\` because \`class\` and \`for\` are reserved words in JavaScript.
+- \`key\` must be stable and unique among siblings; an array index breaks as soon as items are reordered.
+- \`{items.length && ...}\` renders the number \`0\` for an empty array, so compare explicitly instead.
+- \`children\` is just another prop — that single fact is the pattern behind layouts, modals and design systems.
+
 ## Exercise
 
 Build a \`Tag\` component that accepts \`label\` and an optional \`onRemove\` callback, and a \`TagList\` that renders an array of strings with stable keys.`,
@@ -211,6 +219,13 @@ When two components need the same value, move it to their closest common parent 
 
 > If two pieces of state always change together, they are one piece of state. Combine them into an object or derive one from the other.
 
+## What to notice
+
+- State is a snapshot for one render: mutating the array or object in place never schedules a new one.
+- Three calls to \`setCount(count + 1)\` in one handler add one, because all three read the same snapshot; \`setCount((c) => c + 1)\` adds three.
+- Update state by copying — spread, \`filter\` and \`map\` — and React can tell what changed.
+- A value you can compute from state, such as the done count, belongs in the render body, not in another piece of state.
+
 ## Exercise
 
 Build a to-do list: add, toggle, delete, filter by all/active/done, and a progress bar computed from the list. Keep only the todos and the filter in state.`,
@@ -294,6 +309,13 @@ Effects are for synchronising with things outside React. If no external system i
 In development React mounts components twice to expose missing cleanup. If your effect breaks under that, it is a real bug — usually a missing abort or a missing cleanup return. It does not happen in production builds.
 
 > Every effect that starts something must return a function that stops it. Subscriptions, timers, listeners and requests all count.
+
+## What to notice
+
+- The dependency array decides when an effect re-runs: \`[]\` mounts once, \`[slug]\` re-runs when \`slug\` changes, and omitting it runs after every render.
+- Cleanup runs before the next effect and on unmount, which is why an aborted fetch cannot overwrite a newer response.
+- If nothing outside React is involved, you probably do not need an effect — derive the value during render instead.
+- Strict mode's double mount in development exists to expose effects that start something without stopping it.
 
 ## Exercise
 
@@ -388,6 +410,13 @@ function App() {
 Premature memoisation adds complexity and can be slower.
 
 > Learn the render model, not the optimisations. Most React performance problems are state that belongs somewhere else.
+
+## What to notice
+
+- Hooks are matched by call order, so a hook inside an \`if\` or a loop makes every later hook read the wrong state.
+- A custom hook shares behaviour, not state: each call creates its own independent \`useState\`.
+- Context removes prop-drilling but re-renders every consumer when its value changes, so keep that value small and stable.
+- Reach for \`memo\`, \`useMemo\` and \`useCallback\` only after the profiler shows a real cost.
 
 ## Exercise
 

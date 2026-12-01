@@ -101,6 +101,13 @@ Always write the \`WHERE\` clause first on UPDATE and DELETE, and run it as a SE
 
 > \`SELECT *\` is fine for exploring; list the columns you need in application code. Schemas change, and a wildcard turns a new column into a surprise.
 
+## What to notice
+
+- \`NULL = NULL\` evaluates to \`NULL\`, not true, so absence is tested with \`IS NULL\` and \`IS NOT NULL\`.
+- Evaluation starts at \`FROM\` and ends at \`LIMIT\`, which is why a \`SELECT\` alias is not available inside \`WHERE\`.
+- Integer division truncates, so \`minutes / 60\` loses the remainder and \`minutes / 60.0\` keeps it.
+- Write the \`WHERE\` clause first on \`UPDATE\` and \`DELETE\`, run it as a \`SELECT\` to check the rows, then execute.
+
 ## Exercise
 
 Create a \`books\` table with title, author, year and pages. Insert five rows, then write queries for books after 2015, books between 200 and 400 pages, and titles containing "guide".`,
@@ -194,6 +201,13 @@ SELECT * FROM books, authors;
 Also check that you are not multiplying rows unintentionally — joining two one-to-many relations at once duplicates the parent row. Aggregate in a subquery first.
 
 > When a result has more rows than expected, count the rows in each table separately. Duplication almost always comes from a join, not from the WHERE clause.
+
+## What to notice
+
+- \`JOIN\` keeps only matched rows; \`LEFT JOIN\` keeps every row from the left table and fills the right side with nulls.
+- A join with no \`ON\` condition is a cartesian product — every row against every row.
+- A composite primary key on the junction table makes duplicate pairs impossible.
+- When a result has more rows than expected, look for a one-to-many join before blaming the filter.
 
 ## Exercise
 
@@ -295,6 +309,13 @@ WHERE rn = 1;
 
 > Aggregation is the difference between a dashboard that loads in 40ms and one that pulls 50,000 rows into application code. Push the computation into the database.
 
+## What to notice
+
+- \`count(*)\` counts rows, \`count(column)\` skips nulls, and \`count(DISTINCT column)\` counts unique non-null values.
+- Every selected column must appear in \`GROUP BY\` or inside an aggregate.
+- \`WHERE\` filters rows before grouping while \`HAVING\` filters the groups afterwards.
+- \`FILTER\` or a \`CASE\` aggregate computes several counts in one pass, and window functions aggregate without collapsing the rows.
+
 ## Exercise
 
 From an orders table with customer_id, amount, status and created_at, produce monthly revenue, the number of paying customers per month, and each customer's largest single order.`,
@@ -379,6 +400,13 @@ If anything fails, \`ROLLBACK\` leaves the data untouched. Use \`SELECT ... FOR 
 Change schemas through versioned migration files, never by hand in production. Add columns as nullable or with defaults, backfill, then tighten constraints — and keep each step deployable on its own.
 
 > A correct schema with a few good indexes beats a clever one. Constraints catch bugs that application code forgets, on every path, forever.
+
+## What to notice
+
+- \`CHECK\` and \`REFERENCES\` reject bad data on every write path, including the ones application code forgets.
+- Column order in a composite index matters: the leftmost column is the one the planner can use first.
+- Every index costs disk and slows writes, so index the columns you filter, join and sort on — not everything.
+- \`SELECT ... FOR UPDATE\` stops two transactions reading the same value before both change it, and every schema change goes through a migration.
 
 ## Exercise
 

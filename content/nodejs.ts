@@ -111,6 +111,13 @@ Express wraps this with routing and middleware — but this is what it wraps.
 
 > If a function has a \`Sync\` suffix and you are inside a request handler, stop and find the async version.
 
+## What to notice
+
+- \`"type": "module"\` turns on \`import\`/\`export\`, and relative imports must include the file extension.
+- Any function with a \`Sync\` suffix blocks the single thread, so every other request waits behind it.
+- \`package-lock.json\` pins the tree and is committed; \`node_modules\` never is.
+- \`process.env.PORT ?? 3000\` plus \`node --env-file=.env\` keeps configuration out of the source and secrets out of git.
+
 ## Exercise
 
 Write a script that reads a JSON file, doubles every numeric value, writes the result to a new file, and reports how long it took using \`node:perf_hooks\`.`,
@@ -212,6 +219,13 @@ The four-argument handler is Express's error middleware. Async handlers need \`n
 
 > Return the same error shape from every endpoint. A client should be able to display \`error\` without guessing which route failed.
 
+## What to notice
+
+- Middleware runs in registration order, so \`express.json()\` and auth must be registered before the routes that need them.
+- \`return res.status(...).json(...)\` ends the handler; a missing \`return\` lets the rest of the function run and throws \`ERR_HTTP_HEADERS_SENT\`.
+- Status codes carry the meaning: \`201\` with \`Location\` for creation, \`422\` for validation, \`401\` for no identity and \`403\` for no permission, \`204\` for a delete.
+- The four-argument middleware is the only error handler Express recognises, and async throws reach it only through \`next(err)\`.
+
 ## Exercise
 
 Add \`PUT /api/courses/:id\` with validation, a 404 for unknown ids and a 204 response, then write three requests in a REST client and check every status code.`,
@@ -292,6 +306,13 @@ Platforms send SIGTERM before killing a container; closing the pool prevents dro
 
 > Make every route depend on injected services rather than importing a database at module scope. Tests then run without a database, and swapping storage becomes a config change.
 
+## What to notice
+
+- Routes translate HTTP; services hold the rules and never touch \`req\` or \`res\`, which is exactly what makes them testable.
+- Values reach SQL as bound parameters — a template literal in a query is an injection hole.
+- \`await\` inside \`forEach\` returns immediately; use \`for...of\` or \`Promise.all(items.map(...))\`.
+- One pool per process, closed on \`SIGTERM\`, otherwise a burst of requests exhausts the database connections.
+
 ## Exercise
 
 Refactor a single-file API into app, routes and services, move queries into a repository module, and add a health endpoint. Write one test that exercises a service with a fake repository.`,
@@ -370,6 +391,13 @@ process.on("unhandledRejection", (reason) => {
 Crash fast on unknown errors and let the platform restart you. A process in an unknown state serving traffic is worse than a restart.
 
 > Deploy early. A working API at a real URL teaches more about caching, environment variables and timeouts than a week of local development.
+
+## What to notice
+
+- Listen on \`process.env.PORT\` and bind \`0.0.0.0\` inside a container, since the platform routes to that interface.
+- Check every required environment variable at startup and exit, rather than failing on the first request that needs it.
+- Log structured JSON lines without tokens or full request bodies, and run \`npm audit\` in CI.
+- An unhandled rejection should crash the process so the platform restarts it, instead of serving traffic from an unknown state.
 
 ## Exercise
 

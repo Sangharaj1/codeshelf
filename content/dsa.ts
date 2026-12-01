@@ -95,6 +95,13 @@ Complexity tells you what to expect; a profiler tells you where the time actuall
 
 > If n is under a thousand, almost anything is fast enough. Optimise when you can name the input size that hurts.
 
+## What to notice
+
+- Big-O keeps the growth shape and drops constants, so two sequential loops over n are still O(n).
+- A loop that halves its range each pass is O(log n); a loop inside a loop over the same data is O(n²).
+- Space complexity counts extra allocation plus recursion depth, which is why deep recursion overflows the stack.
+- When the profiler disagrees with your complexity estimate, the profiler is right about where the time goes.
+
 ## Exercise
 
 For each of these, state the time complexity and justify it: binary search, building a set from a list, checking every pair in a list, and merging two sorted lists.`,
@@ -187,6 +194,13 @@ def reverse(nums):
 Rotating an array by k is three reversals: reverse the whole, reverse the first k, reverse the rest. No extra memory.
 
 > Before writing a nested loop over an array, ask: does sorting help? Would two pointers work? A window? Most O(n²) array solutions have an O(n) variant.
+
+## What to notice
+
+- Index access is O(1), but inserting or deleting at the front is O(n) because every later element shifts.
+- Two pointers need sorted input; each step moves exactly one pointer, so the whole scan stays O(n).
+- The slow/fast pointer pair rewrites the array in place, which removes the need for a second array.
+- A sliding window grows with the right edge and shrinks with the left, and each index moves at most twice.
 
 ## Exercise
 
@@ -291,6 +305,13 @@ next_greater([2, 1, 3])   # [3, 3, -1]
 ~~~
 
 > Whenever a problem says "has this been seen", use a set or map. Whenever it says "most recent" or "matching opener", use a stack. That covers a surprising share of problems.
+
+## What to notice
+
+- A hash map replaces the inner loop of a pair search with a lookup, which is how two-sum becomes O(n).
+- Keys must be hashable, meaning immutable in Python: a list cannot be a key, a tuple can.
+- \`list.pop(0)\` is O(n) while \`deque.popleft()\` is O(1) — for breadth-first search that difference decides the runtime.
+- A monotonic stack solves "next greater element" in one pass because each index is pushed and popped at most once.
 
 ## Exercise
 
@@ -399,6 +420,13 @@ def dijkstra(graph, start):
 Dependencies (courses, builds, tasks) need an order where every prerequisite comes first. Kahn's algorithm: repeatedly take nodes with no incoming edges.
 
 > Draw the graph before writing code. Half of all graph bugs are modelling bugs — the edges point the wrong way or a node is missing.
+
+## What to notice
+
+- In-order traversal of a binary search tree returns sorted values, and search stays O(log n) only while the tree stays balanced.
+- BFS and DFS are both O(V + E); BFS gives the shortest path when every edge costs the same.
+- The \`visited\` set is what stops a traversal from looping forever on a cycle.
+- Dijkstra needs the priority queue — a plain queue is only correct for unweighted graphs.
 
 ## Exercise
 

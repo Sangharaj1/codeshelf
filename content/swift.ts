@@ -112,6 +112,13 @@ Argument labels are part of the API in Swift: \`_\` removes the label at the cal
 
 > Swift's argument labels make call sites read like sentences. Design them deliberately — \`save(_ note: Note, to folder: Folder)\` documents itself.
 
+## What to notice
+
+- \`let\` is a constant and \`var\` a variable; when the compiler asks you to change one, that is the moment to question the mutation.
+- There is no implicit numeric conversion: \`Int + Double\` is an error, so write \`Double(count)\` explicitly.
+- \`switch\` must be exhaustive and never falls through, and \`...\` and \`..<\` ranges are ordinary pattern values.
+- Argument labels are part of the API — \`greet("Ada")\` reads well only because \`_\` removed the label deliberately.
+
 ## Exercise
 
 Write a function that takes an array of integers and returns a tuple of minimum, maximum and average, then print it for a sample array.`,
@@ -222,6 +229,14 @@ case .failed(let error): Text(error.localizedDescription)
 
 > Model absence with \`Optional\`, alternatives with \`enum\`, and shared data with \`struct\`. Force unwraps are crash reports you wrote in advance.
 
+## What to notice
+
+- \`String?\` may be \`nil\` and every use needs \`if let\`, \`guard let\`, \`?.\` or \`??\` — the compiler does the checking.
+- \`guard let\` exits early, which keeps the rest of the function working with the unwrapped value instead of nesting.
+- Structs copy on assignment while classes share a reference; start with a struct unless you need identity or shared mutation.
+- A protocol extension supplies the default implementation, so each conforming type only writes what is different.
+- Enum cases carrying values plus an exhaustive \`switch\` replace flag combinations that can disagree.
+
 ## Exercise
 
 Model a \`Payment\` enum with card and bank cases carrying the data each needs. Write a protocol with a default extension method that formats a receipt.`,
@@ -295,6 +310,13 @@ let ids = ["1", "x", "3"].compactMap { Int($0) }   // [1, 3]
 Arrays are value types, but Swift only copies the storage when one copy is mutated. Passing arrays around is cheap until it is not, and you rarely need to think about it.
 
 > Reach for \`map\`, \`filter\` and \`reduce\` before writing a loop. They describe intent and eliminate index arithmetic — the most common source of off-by-one crashes.
+
+## What to notice
+
+- \`ages["ada"]\` returns \`Int?\` because the key may be missing — the optional is the dictionary's honest answer.
+- \`compactMap\` drops the nils that \`map\` would keep, which is exactly the tool for a transformation that can fail.
+- \`Dictionary(grouping:by:)\` groups in one pass instead of a manual loop with a mutable accumulator.
+- Arrays are value types with copy-on-write, so passing one is cheap until a copy is mutated.
 
 ## Exercise
 
@@ -414,6 +436,13 @@ NavigationStack {
 ~~~
 
 > Keep state as high as it needs to be and no higher. A view that owns state it does not use is a view that will re-render for no reason.
+
+## What to notice
+
+- \`body\` is a function of state: changing \`@State\` re-renders the affected views and nothing is mutated by hand.
+- \`@State\` is owned by the view, \`@Binding\` refers to someone else's state, and \`@Observable\` models provide shared data.
+- \`Identifiable\` gives \`List\` stable identity, which is what keeps updates and animations correct.
+- Modifier order matters: each one wraps the view produced by the previous, so \`padding\` before \`background\` differs from after.
 
 ## Exercise
 

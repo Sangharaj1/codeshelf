@@ -98,6 +98,13 @@ Double quotes expand variables but keep spaces together. Single quotes are liter
 
 > When a command seems to do nothing, add \`-v\` (verbose) or echo the arguments first. Most shell bugs are quoting bugs.
 
+## What to notice
+
+- A path starting with \`/\` is absolute; everything else is relative to the current directory, where \`..\` is up and \`~\` is home.
+- \`rm\` has no trash can — check the glob or variable it will expand to before pressing Enter.
+- \`find\` searches by attributes and \`grep\` searches contents, which together cover most "where is it" questions.
+- Double quotes expand variables and keep words together; single quotes are literal, and that difference decides whether a path with spaces works.
+
 ## Exercise
 
 From your home directory, find every file larger than 1MB modified in the last week, list them sorted by size, and write the result to \`big-files.txt\`.`,
@@ -177,6 +184,13 @@ free -h          # memory and swap
 A full disk is the most common cause of "the service suddenly stopped". Check \`df -h\` first.
 
 > Prefer \`kill\` with the default signal and give the process a moment to shut down. \`kill -9\` on a database or a server mid-write is how data gets corrupted.
+
+## What to notice
+
+- Permissions are counted per owner, group and others with \`r\`=4, \`w\`=2, \`x\`=1, and a directory needs \`x\` before you can enter it.
+- \`chmod 777\` gives every account on the machine write access, so it is never the fix for a permission error.
+- \`kill\` sends SIGTERM, which a process can handle and clean up after; \`kill -9\` cannot be caught.
+- Check \`df -h\` first when a service suddenly stops — a full disk is the most common cause.
 
 ## Exercise
 
@@ -265,6 +279,13 @@ awk '{ print $1 }' access.log | sort | uniq -c | sort -rn | head -10
 Read it right to left: take the first column, sort, count duplicates, sort by count, take ten.
 
 > Build pipelines one stage at a time and look at the output as you go. A five-command pipeline you assembled incrementally is debuggable; one you copied is not.
+
+## What to notice
+
+- \`>\` overwrites a file and \`>>\` appends; \`2>&1\` is what sends stderr to the same place as stdout.
+- \`uniq\` only collapses adjacent duplicates, which is why \`sort\` must come first in the pipeline.
+- \`find -print0\` piped to \`xargs -0\` is what makes filenames containing spaces safe.
+- Build a pipeline one stage at a time and look at each output — a copied five-command pipeline is much harder to debug.
 
 ## Exercise
 
@@ -375,6 +396,13 @@ log ERROR "cannot read $source_dir"
 Write logs to stderr so stdout stays clean for data.
 
 > A script is production code. Test it with \`bash -n script.sh\` (syntax), \`shellcheck script.sh\` (bugs), and a dry-run mode before letting it touch anything real.
+
+## What to notice
+
+- \`set -euo pipefail\` fails the script on a failing command, an undefined variable and a failing pipeline stage.
+- Quote every expansion as \`"$var"\`: an unquoted value containing a space silently becomes two arguments.
+- \`[[ ]]\` handles empty strings and patterns safely, while the older \`[ ]\` does not.
+- \`trap cleanup EXIT\` runs on success, failure and Ctrl+C, and \`local\` keeps a function's variables out of the global scope.
 
 ## Exercise
 
