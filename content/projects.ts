@@ -77,6 +77,13 @@ At the end of the first session you should have a running app with one real feat
 
 > Finished and small beats ambitious and abandoned. Recruiters cannot review a repository with four commits and a TODO list.
 
+## What to notice
+
+- A good first project solves something you would use weekly and can be finished in 10–20 hours.
+- The core loop is the single path a user must complete for the app to be useful — everything else is a cut.
+- Acceptance criteria are how you know a story is done; without them, "done" is a feeling.
+- One new thing per project: a new domain on a stack you already know, not three frameworks at once.
+
 ## Exercise
 
 Write a one-page scope for a project you would actually use: the problem, the core loop, five user stories with acceptance criteria, one "in this version" list and one "not in this version" list. Then estimate the hours for each in-scope feature and cut until the total is under 20.`,
@@ -157,6 +164,13 @@ A short \`DECISIONS.md\`: what you chose, what you rejected, why. Three lines pe
 
 > Work in a straight line: skeleton, loop, polish, publish. Every detour is a project that does not ship.
 
+## What to notice
+
+- A walking skeleton you can deploy on day one makes deployment a non-event instead of a crisis.
+- Separate data access from rendering, or the component cannot be tested or reused.
+- Test the pure logic, the core loop and the bug you just fixed — coverage of everything else is decoration.
+- Styling is the most tempting way to avoid the hard part, so build the ugly loop first.
+
 ## Exercise
 
 Take the scope from the previous lesson and write four milestones with a "done when" line for each. List the first three commits you would make, then describe the one thing you are most likely to spend too long on and how you will time-box it.`,
@@ -219,6 +233,13 @@ A 90-second screen recording: the core loop, one edge case handled well, and the
 Prepare three sentences: what it is, the hardest decision, and what you would build next. That is the answer to "tell me about a project" — and the third part is where most candidates stop, which is why it is memorable.
 
 > Shipping is the differentiator. A deployed, documented, small project beats an unfinished ambitious one every time — including in your own head.
+
+## What to notice
+
+- Deploy at the start of the polish milestone, because the first deploy always reveals a forgotten variable and a build step that only worked locally.
+- The README needs a screenshot and a live URL, since most reviewers will look at the image rather than run the project.
+- A case study earns attention with decisions and the alternatives you rejected, not with a feature list.
+- The "hard part" section — one bug and how you found it — is the part interviewers actually read.
 
 ## Exercise
 

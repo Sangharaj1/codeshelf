@@ -76,6 +76,13 @@ docker inspect my-api:1.0      # entrypoint, env, ports
 
 > A container is disposable; the image is the deliverable. If fixing production means editing a running container, you have lost reproducibility.
 
+## What to notice
+
+- An image is an immutable layered filesystem plus metadata; a container is a process started from that image.
+- There is no guest kernel — namespaces isolate the view and cgroups limit the resources, but the container calls the host kernel.
+- Order the Dockerfile so dependencies install before the source is copied, or every source edit reinstalls everything.
+- A container's writable layer is deleted with the container, so anything that must persist belongs in a volume.
+
 ## Exercise
 
 Run PostgreSQL in a container with a named volume, connect to it, create a table, then remove the container and start a new one from the same volume. Confirm the table survived. Then run \`docker history\` on an image you have built and identify which layer is the largest.`,
@@ -155,6 +162,13 @@ USER app
 
 > The best Dockerfile is boring: pinned base, dependencies before source, multi-stage, non-root, an explicit healthcheck.
 
+## What to notice
+
+- Multi-stage builds keep compilers and dev dependencies out of the image that actually ships.
+- Copy the manifests and run the install before \`COPY . .\`, which is what makes the layer cache survive a code edit.
+- \`.dockerignore\` keeps \`node_modules\`, \`.git\` and \`.env\` out of the build context, which is faster and prevents secrets entering the image.
+- The exec form makes the process PID 1 so it receives SIGTERM directly, and \`USER app\` stops it running as root.
+
 ## Exercise
 
 Write a Dockerfile for a Python app with a \`requirements.txt\`. It must install dependencies in a cached layer, copy the source afterwards, run as a non-root user, and keep the final image under 200 MB. Then explain what changes in the build when you edit \`requirements.txt\` versus editing \`app.py\`.`,
@@ -228,6 +242,13 @@ docker compose down -v         # delete data too
 
 > Compose is for development and small deployments. It has no scheduler, no rolling updates and no self-healing — those belong to the platform.
 
+## What to notice
+
+- Service names are hostnames on the Compose network, so the connection string says \`@db:5432\` while \`localhost\` would point at the app container itself.
+- \`depends_on\` only orders the starts; \`condition: service_healthy\` is what waits for the database to accept connections.
+- A bind mount is a development convenience — production code has to live inside the image.
+- \`docker compose down\` keeps the named volumes while \`down -v\` deletes the data with them.
+
 ## Exercise
 
 Write a Compose file for an API, Postgres and Redis. Add a healthcheck for Postgres, make the API wait for it, persist the database in a named volume, and load secrets from \`.env\`. Then explain what \`docker compose down\` deletes and what survives, and why the API's database host is \`db\` rather than \`localhost\`.`,
@@ -290,6 +311,13 @@ Write to stdout and stderr, one line per event, as JSON. Let the platform collec
 ~~~
 
 > Immutable image, external configuration, meaningful healthcheck, rollback by tag. That is the whole deployment contract.
+
+## What to notice
+
+- Tag with the commit SHA or a version, because deploying \`latest\` turns rollback into guesswork.
+- Everything that differs between environments arrives as configuration; the image itself stays identical.
+- A liveness check restarts a wedged process while a readiness check decides whether traffic reaches it.
+- Log to stdout as one JSON line per event, since anything written inside the container filesystem dies with it.
 
 ## Exercise
 

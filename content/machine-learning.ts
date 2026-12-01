@@ -70,6 +70,13 @@ The model has parameters; training adjusts them to minimise a **loss** that meas
 
 > A model is a compressed guess about the world. It is only as good as the examples, and only trustworthy on inputs that resemble them.
 
+## What to notice
+
+- A feature has to exist at prediction time, or it quietly hands the answer to the model.
+- Evaluating on the training rows measures memorisation; the test rows are the only honest estimate.
+- With time-ordered data, train on the past and test on the future, never the reverse.
+- A baseline comes first: a "92% accurate" fraud model on an 8% base rate has learned nothing.
+
 ## Exercise
 
 Frame three problems as supervised or unsupervised and name the label for each: predicting next month's revenue, grouping users by behaviour, flagging duplicate support tickets. For the revenue problem, list three features that would be available before the prediction and one that would leak the answer.`,
@@ -136,6 +143,13 @@ The strength is a hyperparameter, tuned on validation data — not on the test s
 R² says how much variance the model explains; MAE and RMSE say how wrong a prediction is in real units. Report the units: "off by ₹4,200 on average" is a sentence a stakeholder can use; "R² = 0.71" is not.
 
 > Fit the simplest model that beats the baseline. A straight line you can explain usually beats a black box you cannot.
+
+## What to notice
+
+- Squared error punishes large mistakes hardest, which is why it is sensitive to outliers while mean absolute error is not.
+- The learning rate decides everything about the loop: too small crawls, too large makes the loss bounce or diverge.
+- Batch descent uses every row per step, stochastic descent uses one row or a small batch, and that is what real frameworks do.
+- L1 regularisation pushes some weights to exactly zero and selects features, while L2 shrinks them smoothly.
 
 ## Exercise
 
@@ -205,6 +219,13 @@ Use a held-out test set, report the confusion matrix and at least two metrics, a
 
 > Choose the metric from the cost of the mistakes, not from what the library prints first.
 
+## What to notice
+
+- Accuracy is useless under imbalance: with 1% positives, always predicting negative scores 99%.
+- Precision asks how many of the flagged rows were real; recall asks how many of the real rows were caught.
+- Lowering the threshold raises recall and lowers precision, so the threshold is a product decision.
+- Pick the metric from the cost of each mistake, not from whichever one the library prints first.
+
 ## Exercise
 
 A model flags fraudulent transactions. On 10,000 transactions, 100 are fraud; the model catches 70 and flags 240 legitimate ones. Build the confusion matrix, compute precision, recall, F1 and accuracy, and explain why accuracy looks excellent and is misleading. Then say which metric you would optimise and why.`,
@@ -266,6 +287,13 @@ Permutation importance is the honest default: shuffle one feature and measure ho
 State the baseline, the metric and its uncertainty, the split strategy, and the date range of the data. "F1 0.78 ± 0.03 on a time-based split, versus 0.31 base rate" is a claim someone can audit. "97% accuracy" is not.
 
 > Most impressive offline results are a data problem, not a modelling triumph. Look for leakage before you celebrate.
+
+## What to notice
+
+- The gap between training and validation error is the signal of overfitting, and the U-shaped validation curve is model selection.
+- Cross-validation gives a mean and a spread, which is more trustworthy than one lucky split.
+- A 0.99 offline score usually means leakage: a feature derived from the label, preprocessing on all rows, or the future in the training set.
+- Fit every transformation on the training fold only, then apply the same one to validation and test.
 
 ## Exercise
 

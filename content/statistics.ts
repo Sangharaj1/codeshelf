@@ -77,6 +77,13 @@ print(stats.quantiles(minutes, n=100)[94])   # p95
 
 > If the mean and median disagree by a lot, the distribution is skewed and one number is misleading. Report both, or report the median and the IQR.
 
+## What to notice
+
+- The mean uses every value so one extreme observation drags it, while the median splits the data and ignores magnitude.
+- Variance is measured in squared units and the standard deviation brings it back to the units you actually read.
+- An outlier flagged by the 1.5 × IQR rule is a value worth explaining, not automatically an error.
+- A bimodal distribution has a mean that describes neither peak, which is why you plot before summarising.
+
 ## Exercise
 
 A dataset of 20 API response times contains one value of 30 seconds and the rest between 80 and 400 ms. Compute the mean, median, standard deviation and IQR, identify the outlier with the 1.5 × IQR rule, and write two sentences a colleague could act on — one using the mean and one using the median plus p95.`,
@@ -137,6 +144,13 @@ For a share p from n observations, the standard error is √(p(1−p)/n). With 1
 
 > Ask how the sample was drawn before asking how large it was. Bias scales with the sample; variance shrinks with it.
 
+## What to notice
+
+- The standard error is σ / √n, so quadrupling the sample halves the error rather than quartering it.
+- The central limit theorem makes the distribution of sample means roughly normal at moderate n, whatever shape the population has.
+- A 95% interval means 95% of repeated intervals would contain the true value — not that this interval is 95% likely to.
+- No sample size repairs a biased sample: bias scales with n, variance shrinks with it.
+
 ## Exercise
 
 You survey 400 users and find an average session of 18 minutes with a standard deviation of 9. Compute the standard error and a 95% confidence interval, then explain what happens to the interval if you survey 1,600 users instead. Finally, describe two ways the sample could still be biased even with 1,600 responses.`,
@@ -194,6 +208,13 @@ print(round(diff, 3))        # 0.46 minutes
 Is 0.46 minutes worth shipping? That is a product question; the test only says the difference is unlikely to be zero.
 
 > State the hypothesis, the test, the α and the effect size before you run anything. Deciding after you see the p-value is how noise becomes a roadmap.
+
+## What to notice
+
+- A p-value is the chance of data this extreme if H₀ were true, never the chance that H₀ is true.
+- Type I error is a false positive at rate α, type II is a missed real effect, and power is 1 − β.
+- Twenty tests at α = 0.05 give roughly a 64% chance of at least one false positive, which is what multiple-comparison correction is for.
+- With enough data a meaningless difference becomes significant, so report the effect size and its interval alongside the p-value.
 
 ## Exercise
 
@@ -265,6 +286,13 @@ The slope is the effect: one more unit of x is associated with b more units of y
 Report the coefficient, its confidence interval and the sample size. A coefficient of 2.0 with CI [−0.5, 4.5] is not evidence of an effect, however impressive the point estimate looks.
 
 > "Associated with" is the phrase to use unless you ran an experiment. Every causal claim from observational data needs an argument, not just a low p-value.
+
+## What to notice
+
+- r = 0 does not mean no relationship: a perfect U-shape has r ≈ 0, so plot before interpreting a coefficient.
+- Every correlation has three explanations — A causes B, B causes A, or a third variable causes both.
+- Simpson's paradox is a trend that reverses when groups of different sizes are pooled, so check the grouping variable.
+- R² is the fraction of variance the line explains, and extrapolating past the observed range is guessing with a formula.
 
 ## Exercise
 

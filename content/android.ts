@@ -108,6 +108,13 @@ A \`when\` over a sealed type is exhaustive: the compiler refuses to build if yo
 
 > If a value cannot be null in your domain, do not type it as nullable "just in case". The compiler is doing the work; let it.
 
+## What to notice
+
+- \`val\` cannot be reassigned, and a \`var\` that is never reassigned is noise the reader has to verify.
+- A nullable type forces \`?.\`, \`?:\` or an early return, while \`!!\` is a promise you cannot keep.
+- \`data class\` generates \`equals\`, \`hashCode\`, \`copy\` and \`toString\`, and that stable equality is what lets Compose skip work.
+- A \`when\` over a sealed type is exhaustive, so a forgotten branch stops the build instead of showing up as a runtime surprise.
+
 ## Exercise
 
 Model a course catalogue with a \`data class Course(slug, title, lessons)\` and \`data class Lesson(slug, minutes)\`. Write a function that returns the total minutes of a course, one that filters courses containing a keyword in the title, and one that formats a nullable instructor name with a fallback. Explain where Kotlin forces you to handle null.`,
@@ -204,6 +211,13 @@ dependencies {
 
 > Android owns your process lifecycle. Assume your activity can be destroyed at any moment and design state so that survives.
 
+## What to notice
+
+- The system launches the components declared in the manifest — there is no \`main\` for you to write.
+- \`exported="true"\` should only appear on components other apps are meant to start.
+- Rotation destroys and recreates the activity, so anything held only in an activity field is lost.
+- \`onCreate\` builds the UI once: leave long-running work out of it, because Android can destroy the activity at any moment.
+
 ## Exercise
 
 Explain the exact callbacks that run when a user opens your app, presses home, returns, rotates the device, and presses back. For each transition, state one thing that must be saved and one thing that must not be started twice.`,
@@ -285,6 +299,13 @@ private fun LessonRowPreview() {
 The preview renders in Android Studio without a device — the fastest feedback loop in Android development.
 
 > State flows down, events flow up. A composable that both owns data and renders it is the thing to split next.
+
+## What to notice
+
+- A composable must stay side-effect free: no network call, no database write while composing.
+- \`remember\` survives recomposition, \`rememberSaveable\` survives rotation, and a ViewModel survives the screen.
+- Modifier order changes the result — \`padding().background()\` paints a different area than \`background().padding()\`.
+- \`LazyColumn\` with a stable \`key\` composes only the visible items and moves them instead of rebuilding them.
 
 ## Exercise
 
@@ -373,6 +394,13 @@ Screens receive callbacks, never the NavController itself. That keeps them previ
 Navigation and snackbars should not re-fire on recomposition. Use a \`Channel\` exposed as a flow collected in a \`LaunchedEffect\`, not a boolean in the state.
 
 > If rotating the device loses it, it was in the wrong place. Move it to the ViewModel, not to a bigger \`remember\`.
+
+## What to notice
+
+- \`viewModelScope\` is cancelled when the ViewModel clears, so an in-flight request cannot leak.
+- \`collectAsStateWithLifecycle\` stops collecting while the screen is not visible.
+- Screens receive callbacks instead of the NavController, which keeps them previewable and testable.
+- One-off navigation belongs in a Channel collected by \`LaunchedEffect\`, not in a boolean that re-fires on recomposition.
 
 ## Exercise
 

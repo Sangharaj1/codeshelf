@@ -73,6 +73,13 @@ Estimate before designing: daily active users × actions per user ÷ 86,400 give
 
 > Scaling out is easy once the service is stateless. Most of the work is moving state somewhere shared.
 
+## What to notice
+
+- A service is stateless when any instance can serve any request, which means sessions, uploads and caches move to shared storage.
+- Sticky sessions look like a shortcut until that instance redeploys and every pinned user loses their session at the same moment.
+- A health check must reflect real capacity: a 200 from a process with an exhausted pool keeps traffic arriving at a broken instance.
+- The database breaks first, because every app instance multiplies the connections it opens.
+
 ## Exercise
 
 An app keeps sessions in memory, writes uploads to \`./uploads\` and runs a cleanup cron inside the web process. Describe the three changes needed to run four instances behind a load balancer, and explain what happens to a user mid-upload during a rolling deploy if you skip graceful shutdown.`,
@@ -140,6 +147,13 @@ Per-user authorization decisions, anything that must be exact (inventory counts,
 
 > A cache is a copy of the truth. Decide how long the copy may differ, and write that number down.
 
+## What to notice
+
+- Every cache design answers two questions: how stale the copy may be, and what invalidates it.
+- On write, update the database and then delete the key — writing the new value lets two concurrent writers store the older one last.
+- A negative cache entry stops repeated misses for missing rows, which is half of what a stampede needs.
+- A stampede is fixed with a single-flight lock, jittered TTLs or stale-while-revalidate, not with a bigger database.
+
 ## Exercise
 
 A product page takes 900 ms because it runs four queries. Add cache-aside with a five-minute TTL, show the read and write paths, and describe what happens at 10:00:00 when a popular product's key expires and 5,000 requests arrive in the same second. Name two ways to prevent that.`,
@@ -206,6 +220,13 @@ COMMIT;
 
 > At-least-once delivery plus idempotent consumers is how real systems get "effectively once". Do not wait for a broker that promises magic.
 
+## What to notice
+
+- At-least-once delivery is the realistic default, so the consumer — not the broker — has to be idempotent.
+- \`INSERT ... ON CONFLICT DO NOTHING RETURNING\` is a cheap "already processed" check that survives a retried job.
+- Retry only transient failures, with exponential backoff and jitter, then park the message in a dead-letter queue you alert on.
+- The transactional outbox commits the state change and the event in one transaction, so the two cannot disagree.
+
 ## Exercise
 
 Design the email flow for a signup: the request must return in under 200 ms, the provider occasionally times out, and a user must never receive the welcome email twice. Describe the queue, the retry policy, the idempotency key and what happens after five failures.`,
@@ -259,6 +280,13 @@ During a network partition you must choose between consistency and availability.
 - p99 latency matters more than average; averages hide the users who leave
 
 > Add a replica when reads are the bottleneck, a cache when the same reads repeat, and a shard only when writes no longer fit on one machine.
+
+## What to notice
+
+- Replication lag means a replica may return the value from before the user's own write, so read-your-writes needs the primary for a moment.
+- Size the connection pool from the database's capacity, not from the number of app instances.
+- A shard key must appear in almost every query, distribute evenly and avoid hotspots such as one enormous tenant.
+- Exhaust indexing, caching, replicas and archiving first, because sharding costs cross-shard joins, distributed transactions and resharding.
 
 ## Exercise
 

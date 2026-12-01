@@ -96,6 +96,13 @@ The axis is the one being collapsed, which is the opposite of how most people re
 
 > If you are writing \`for i in range(len(a))\` to add two arrays, you are paying Python prices for C work.
 
+## What to notice
+
+- Every array carries a shape and a dtype, and a numeric column stored as text sorts alphabetically instead of numerically.
+- Slicing returns a view, so mutating the slice mutates the original — call \`.copy()\` when you want independence.
+- Boolean masks combine with \`&\`, \`|\` and \`~\`, because \`and\` and \`or\` cannot reduce an array to one truth value.
+- The axis you pass to \`sum\` is the one being collapsed, which is the opposite of how most people read a table.
+
 ## Exercise
 
 Given a NumPy array of daily temperatures for 14 days, compute the mean, the three hottest days, the number of days above the mean, and a normalised copy scaled to 0–1. Use masks and broadcasting, no loops, and print the result with one decimal place.`,
@@ -174,6 +181,13 @@ print(df.dropna(subset=["students"]).shape)
 \`pd.read_csv(path)\` handles headers, delimiters and dtypes (\`dtype={"zip": str}\` prevents leading zeros being eaten), \`pd.read_json\`, \`pd.read_parquet\` for columnar data, and \`pd.read_sql(query, connection)\` straight from a database.
 
 > Check \`shape\`, \`dtypes\` and \`isna().sum()\` on every dataset before analysing it. Most wrong answers were wrong at load time.
+
+## What to notice
+
+- \`loc\` selects by label and \`iloc\` by position, and mixing them is how off-by-one bugs enter analysis code.
+- Chained assignment edits a temporary copy, so write \`.loc[mask, "column"] = value\` in one step.
+- \`NaN\` propagates through arithmetic, and \`astype(int)\` fails on it — fill or use a nullable dtype first.
+- Check shape, dtypes and \`isna().sum()\` before analysing, because most wrong answers were wrong at load time.
 
 ## Exercise
 
@@ -264,6 +278,13 @@ print(dup.merge(dup, on="title").shape)   # (4, 3) — two rows became four
 Check \`df.duplicated(subset=["title"]).sum()\` before joining.
 
 > A merge that produces more rows than the left table has is almost always a data problem, not a pandas problem.
+
+## What to notice
+
+- Named aggregation inside \`.agg\` produces the output column names directly, which removes the rename step.
+- A groupby keeps the keys in the index until \`reset_index()\` (or \`as_index=False\`) turns them back into columns.
+- \`validate="one_to_one"\` converts a duplicated join key into an error instead of silently multiplied rows.
+- A merge that returns more rows than the left table has is a data problem, not a pandas problem.
 
 ## Exercise
 
@@ -362,6 +383,13 @@ raw.to_parquet("clean.parquet")
 Parquet keeps dtypes and compresses well; CSV is universal and loses types. Choose per consumer.
 
 > A cleaning pipeline is code you can re-run. If the cleaning happened in a notebook cell and was never saved, the numbers cannot be reproduced.
+
+## What to notice
+
+- \`errors="coerce"\` turns unparseable values into \`NaN\` rather than raising, so record how many were coerced.
+- Filling missing spend with 0 is right for "nothing yet" and wrong for "unknown" — that choice is a business decision.
+- \`drop_duplicates(subset=...)\` only works once you have defined what makes two rows the same.
+- Assertions at import turn a silent mistake into a crash, and a datetime index with \`resample\` gives monthly totals without a loop.
 
 ## Exercise
 
