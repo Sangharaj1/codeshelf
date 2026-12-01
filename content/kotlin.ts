@@ -105,6 +105,13 @@ val label = if (ready) "go" else "wait"
 
 > Kotlin's \`when\` replaces long if/else chains. If you are writing three or more else-ifs, the compiler probably wants a \`when\`.
 
+## What to notice
+
+- \`val\` cannot be reassigned and \`var\` can; defaulting to \`val\` removes a whole class of accidental state changes.
+- \`fun greet(name: String): String = ...\` is an expression body: no braces, no \`return\`.
+- \`when\` is an expression, so every branch produces a value — and over enums or sealed types it must be exhaustive.
+- Default and named arguments replace the overload stacks you would write in Java.
+
 ## Exercise
 
 Write \`fizzBuzz(n: Int): List<String>\` using \`when\` and a range, and call it for 1..20.`,
@@ -210,6 +217,14 @@ Extensions do not modify the class; they resolve statically. They are ideal for 
 
 > Model absence with a nullable type, model alternatives with a sealed type. Between them you rarely need a mutable boolean flag.
 
+## What to notice
+
+- \`String\` can never be null and \`String?\` can, so the compiler forces \`?.\`, \`?:\` or a smart cast before you touch the value.
+- \`!!\` throws \`NullPointerException\` on null; \`requireNotNull(x) { "why" }\` fails with a message worth reading.
+- A data class generates \`equals\`, \`hashCode\`, \`toString\`, \`copy\` and \`componentN\`, which gives structural equality.
+- A sealed interface makes a \`when\` exhaustive, so a new state cannot be forgotten.
+- Extension functions resolve statically: they add a callable syntax to a type without touching the class.
+
 ## Exercise
 
 Model a \`Payment\` sealed interface with card and bank variants, write a \`when\` that computes fees, and add an extension \`Money.formatted()\` for display.`,
@@ -296,6 +311,13 @@ val request = Request().also { log.info("sending {}", it.id) }
 Use them sparingly. Nested scope functions are a readability tax.
 
 > \`sumOf\`, \`groupBy\` and \`associateBy\` replace most manual loops. If you write \`for (item in list) { map[item.key] = item }\`, you meant \`associateBy\`.
+
+## What to notice
+
+- \`listOf\` returns a read-only list and \`mutableListOf\` a mutable one; the read-only type is a compile-time promise, not deep immutability.
+- \`groupBy\` followed by \`mapValues\` replaces the manual loop that builds a map, and \`associateBy\` keys a list in one call.
+- \`let\` receives \`it\` and returns the lambda result; \`apply\` receives \`this\` and returns the object so calls chain.
+- Nesting scope functions costs more readability than it buys — one per expression is plenty.
 
 ## Exercise
 
@@ -384,6 +406,13 @@ viewModelScope.launch {
 ~~~
 
 > Every coroutine needs an owner. Launch from a scope tied to a lifecycle, and cancellation, cleanup and tests all follow automatically.
+
+## What to notice
+
+- A \`suspend\` function pauses without blocking a thread, and it can only be called from a coroutine or another suspend function.
+- \`coroutineScope\` with \`async\`/\`await\` runs independent work concurrently, and one failing child cancels its siblings.
+- \`withContext(Dispatchers.IO)\` is for blocking calls; keep \`Dispatchers.Main\` free for UI.
+- Cancellation happens at suspension points, so \`runBlocking\` belongs in \`main\` and tests rather than in request handling.
 
 ## Exercise
 

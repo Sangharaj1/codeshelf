@@ -99,6 +99,12 @@ array_keys($map);               // ['name', 'role']
 
 > PHP's array is a hash map with insertion order. Learn \`array_map\`, \`array_filter\` and \`array_column\` and half of PHP becomes pleasant.
 
+## What to notice
+
+- \`declare(strict_types=1);\` must be the first statement in the file and it disables silent coercion for function arguments.
+- Single quotes never interpolate; double quotes do. \`<?= ?>\` is shorthand for \`echo\`.
+- An array is an ordered hash map: \`$list[] = 'c'\` appends, \`$map['name']\` reads a key, and \`count()\` works on both.
+
 ## Exercise
 
 Write a page that loops over an array of products with name and price, prints a table with escaping, and shows the total at the bottom.`,
@@ -178,6 +184,13 @@ $merged = [...$defaults, ...$overrides];
 - \`number_format($value, 2)\`
 
 > \`in_array("0", [false])\` is a real bug in loose mode. Pass \`true\` as the third argument and stop wondering.
+
+## What to notice
+
+- \`?string $prefix = null\` makes a parameter both nullable and optional; a declared return type is enforced under strict types.
+- \`fn ($x) => ...\` captures outer variables automatically, while a full \`function () use ($x)\` closure must list them.
+- \`in_array($value, $list, true)\` needs that third argument: loose comparison makes \`"0"\` equal \`false\`.
+- \`usort\` sorts in place and returns a boolean — do not assign its result to a new array.
 
 ## Exercise
 
@@ -267,6 +280,13 @@ function e(string $value): string
 
 > The three rules that prevent most PHP vulnerabilities: prepared statements for SQL, \`htmlspecialchars\` for HTML output, and \`password_hash\` for passwords.
 
+## What to notice
+
+- Guard the POST branch with \`$_SERVER['REQUEST_METHOD']\` and validate every field on the server; browser validation is only convenience.
+- Values never get concatenated into SQL: \`prepare()\` plus bound parameters is the boundary that stops injection.
+- Store passwords with \`password_hash\` and check them with \`password_verify\`; call \`session_regenerate_id(true)\` right after login.
+- Escape at output with \`htmlspecialchars\`, not at input, so the stored data stays exactly as the user typed it.
+
 ## Exercise
 
 Build a small "notes" page: a form that inserts a note, a list that reads them back, and validation that rejects empty input. No string-concatenated SQL anywhere.`,
@@ -353,6 +373,12 @@ match ($path) {
 Keep secrets in \`.env\` (git-ignored) and read them through \`$_ENV\` or a library such as \`vlucas/phpdotenv\`. Never hard-code credentials, and never commit them.
 
 > Frameworks like Laravel are mostly this structure plus conventions. Learning the structure first makes the framework legible.
+
+## What to notice
+
+- \`composer.json\` declares the constraint and \`composer.lock\` pins the exact version — commit the lock, never edit \`vendor/\`.
+- PSR-4 maps the namespace to a folder: \`App\\Billing\\Invoice\` must live in \`src/Billing/Invoice.php\`.
+- The document root points at \`public/\`, which is what keeps \`.env\`, source and configuration unreachable over HTTP.
 
 ## Exercise
 

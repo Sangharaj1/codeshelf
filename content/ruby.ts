@@ -107,6 +107,13 @@ end
 
 > Prefer \`fetch\` over \`[]\` for hashes when a missing key is a bug. It raises immediately instead of returning \`nil\` three methods later.
 
+## What to notice
+
+- Only \`nil\` and \`false\` are falsy — \`0\` and \`""\` are truthy, the opposite of Python and JavaScript.
+- A trailing \`?\` marks a predicate and \`!\` marks the mutating variant: \`sort\` returns a new array, \`sort!\` changes the receiver.
+- Symbols such as \`:active\` are immutable interned names, which is why they are the usual hash keys.
+- \`person.fetch(:email, "none")\` states what a missing key means; \`person[:email]\` hides it as \`nil\`.
+
 ## Exercise
 
 Write a script that takes a sentence, prints the word count, the longest word and the words sorted by length. Run it with both a hard-coded string and \`ARGV[0]\`.`,
@@ -191,6 +198,13 @@ scores.transform_values { |s| s + 5 }
 ~~~
 
 > If you are writing an index variable and a \`for\` loop, there is an Enumerable method that says what you mean. Reach for it.
+
+## What to notice
+
+- \`{ |n| ... }\` binds tightly to the nearest call, while \`do ... end\` binds to the outermost one — that is the only real difference.
+- \`&:even?\` is shorthand for \`{ |n| n.even? }\`, and it only works when the block just calls one method.
+- \`select\`, \`map\` and \`reject\` return new arrays; \`each\` returns the original and exists for side effects.
+- \`.lazy\` stops intermediate arrays from being built, which is what makes infinite ranges usable.
 
 ## Exercise
 
@@ -287,6 +301,13 @@ p.with(y: 5) # new immutable copy
 For value objects, \`Data.define\` is shorter and immutable.
 
 > Keep one reason to change per class. Ruby makes it easy to reopen classes, which makes it easy to lose track of where a method lives — grep before you extend.
+
+## What to notice
+
+- \`attr_reader\` exposes the getter only; \`attr_accessor\` also adds a setter that usually breaks encapsulation.
+- Raising in \`initialize\` is how a constructor rejects invalid state, so \`new\` never returns a half-built object.
+- \`include\` adds instance methods, \`extend\` adds class methods, and \`Comparable\` supplies \`<\`, \`>\` and sorting from one \`<=>\`.
+- \`Data.define\` gives an immutable value object with \`with\` for changed copies — no boilerplate setter.
 
 ## Exercise
 
@@ -390,6 +411,12 @@ bin/rails db:migrate
 Never edit the schema by hand in production. Migrations are reversible, reviewable history.
 
 > Rails rewards following its conventions. Rename a model and let the framework infer the table, the route and the view path — fighting the defaults costs more than it saves.
+
+## What to notice
+
+- \`bundle exec\` runs against \`Gemfile.lock\`, so every machine and CI uses the same versions.
+- \`Product.find\` raises when the row is missing; \`find_by\` returns \`nil\`. Choose the one that matches the situation.
+- Schema changes go through migrations and \`bin/rails db:migrate\` — never edit the table by hand in production.
 
 ## Exercise
 

@@ -102,6 +102,14 @@ Zero values matter: \`0\`, \`""\`, \`false\`, \`nil\`. Go never leaves a variabl
 
 > Go has one correct format and a linter for it. Do not fight the tooling; \`gofmt\` is the whole discussion.
 
+## What to notice
+
+- A directory *is* a package: the \`package\` clause names it, and only capitalised names are exported.
+- \`name := "Ada"\` declares and infers a type; \`var ready bool\` declares with the zero value (\`false\`).
+- \`gofmt\` settles formatting for everyone, so \`go fmt ./...\` should never change your file twice.
+
+Run \`go vet ./...\` and \`go fmt ./...\`; both should print nothing when the module is clean.
+
 ## Exercise
 
 Create a module with a \`greet\` package and a \`main\` that uses it. Run \`go vet\` and \`go fmt\` and confirm both are clean.`,
@@ -194,6 +202,12 @@ Embedding gives you the behaviours you want without a class hierarchy.
 
 > Return \`(value, error)\` from constructors that can fail. It makes the failure visible at every call site, which is exactly the point.
 
+## What to notice
+
+- Structs are values: assignment and argument passing copy them, so a mutating method needs a pointer receiver.
+- \`append\` may reallocate, so always keep its return value; a \`nil\` slice is usable, a \`nil\` map is not.
+- There are no constructors and no inheritance — a \`NewAccount\` function returning \`(*Account, error)\` and embedding do that work.
+
 ## Exercise
 
 Build an \`IntStack\` with \`Push\`, \`Pop\` returning \`(int, bool)\`, and \`Len\`. Write table-driven tests for the empty case.`,
@@ -282,6 +296,14 @@ func (e ValidationError) Error() string {
 
 > Handle every error you receive. If you cannot handle it, wrap it with context and return it. \`_ = doSomething()\` is a bug report waiting to be filed.
 
+## What to notice
+
+- Interfaces are satisfied implicitly: \`Email\` implements \`Notifier\` just by having the method, with no declaration.
+- \`%w\` in \`fmt.Errorf\` keeps the original error reachable through \`errors.Is\` and \`errors.As\`.
+- \`panic\` is for impossible states; an expected failure such as a missing file is an \`error\` value.
+
+If a function can fail, its second return value is the error — never drop it with \`_\`.
+
 ## Exercise
 
 Write a config loader that returns defaults when the file is missing, wraps other I/O errors with the path, and fails with a typed \`ValidationError\` when a required field is empty.`,
@@ -368,6 +390,13 @@ go test -race ./...
 Run it in CI. Data races are undefined behaviour with unpredictable symptoms; the detector finds them deterministically.
 
 > Do not communicate by sharing memory; share memory by communicating. A channel that owns a piece of state removes the need for locks.
+
+## What to notice
+
+- Call \`wg.Add(1)\` before starting the goroutine, \`defer wg.Done()\` inside it, then \`wg.Wait()\`.
+- An unbuffered channel synchronises sender and receiver; a buffered one decouples them up to its capacity; only the sender closes it.
+- \`select\` is how cancellation composes: \`ctx.Done()\`, a timeout and a message channel can all be waited on at once.
+- \`go test -race ./...\` finds races deterministically — keep it in CI.
 
 ## Exercise
 

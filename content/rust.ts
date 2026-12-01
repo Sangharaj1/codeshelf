@@ -95,6 +95,12 @@ let spaces = spaces.len();
 
 > Read compiler errors from the top. Rust often explains the fix — including which borrow ends when — inside the message itself.
 
+## What to notice
+
+- \`let\` bindings are immutable; shadowing with a second \`let\` creates a new binding rather than mutating the first.
+- \`src/main.rs\` is a binary and \`src/lib.rs\` is a library — put the logic in the library so tests and other crates can reach it.
+- \`cargo check\`, \`cargo clippy\` and \`cargo fmt\` are the fast feedback loop; \`cargo run\` only when you want the binary.
+
 ## Exercise
 
 Create a project, add \`rand\`, print a random number between 1 and 100, and make \`cargo clippy\` produce no warnings.`,
@@ -173,6 +179,13 @@ fn first_word(s: &str) -> &str {
 \`s.clone()\` is allowed. It costs performance, not correctness, and is often the right answer while you are learning. Optimise later with a profile, not with guesswork.
 
 > The borrow checker is a linter that never sleeps. When it rejects a design, the design usually has a real aliasing bug. Change the data flow; do not fight it with \`unsafe\`.
+
+## What to notice
+
+- Assigning a \`String\` or \`Vec\` moves it, so the old binding stops compiling; integers and other \`Copy\` types are duplicated instead.
+- Many \`&T\` borrows can coexist, but a \`&mut T\` must be alone — that rule is what stops \`push\` from invalidating \`&v[0]\`.
+- Accept \`&str\` and \`&[T]\` in parameters so callers can pass a \`String\` or \`Vec\` without giving up ownership.
+- \`clone()\` costs time, not correctness: it is a legitimate answer while you are still learning the rules.
 
 ## Exercise
 
@@ -274,6 +287,12 @@ if let Some(email) = user.email {
 
 > Prefer an enum over a pile of booleans. \`State::Loading\` and \`State::Ready(data)\` cannot both be true and cannot be forgotten.
 
+## What to notice
+
+- \`Option<T>\` replaces null: the absence is a variant, and the compiler makes you handle it.
+- \`match\` must be exhaustive, so adding an enum variant breaks every match that ignores it — at compile time, which is the point.
+- \`if let\` is the shorthand when exactly one variant matters; \`?\` works in functions that return \`Option\` too.
+
 ## Exercise
 
 Model a traffic light as an enum with a \`next()\` method, then a \`Payment\` enum with card and bank variants and a \`label()\` method. Make the compiler prove your matches are exhaustive.`,
@@ -370,6 +389,12 @@ mod tests {
 \`cargo test\` runs unit tests inline and integration tests in \`tests/\`.
 
 > Use \`unwrap()\` only in tests and prototypes. In production code, decide what happens when the value is absent, and encode that decision in the type.
+
+## What to notice
+
+- \`?\` returns early and converts the error through \`From\`, so the function signature and the error type must agree.
+- \`impl Notifier\` in an argument accepts any type with that trait; use \`dyn Notifier\` for a collection of mixed implementations.
+- \`unwrap()\` belongs in tests and prototypes — in production code decide what an absent value means and encode it in the type.
 
 ## Exercise
 
