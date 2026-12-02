@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Markdown } from "@/lib/markdown";
-import { LessonSidebar } from "@/components/LessonSidebar";
+import { LessonLayout } from "@/components/LessonLayout";
 import { LessonComplete } from "@/components/LessonComplete";
 import { LessonVisit } from "@/components/LessonVisit";
 import { ExerciseHelp } from "@/components/ExerciseHelp";
@@ -10,6 +10,7 @@ import { LessonQuiz } from "@/components/LessonQuiz";
 import { getLesson } from "@/lib/courses";
 import { getQuiz } from "@/lib/quiz";
 import { nextCourseOf, prerequisitesOf } from "@/lib/sequence";
+import { lessonHeadings, lessonObjectives } from "@/lib/lesson";
 
 // See app/page.tsx: prerendered content pages can outlive a deploy in the CDN.
 export const dynamic = "force-dynamic";
@@ -58,93 +59,125 @@ export default async function LessonPage({
   const before = prerequisitesOf(course.slug);
   const { body, furtherReading } = splitFurtherReading(lesson.content);
 
+  const headings = lessonHeadings(body);
+  const objectives = lessonObjectives(headings).slice(0, 6);
+  const related = [...course.lessons.slice(index + 1), ...course.lessons.slice(0, index)]
+    .slice(0, 3)
+    .map((item) => ({
+      slug: item.slug,
+      title: item.title,
+      minutes: item.minutes,
+    }));
+
   return (
-    <main className="shell lesson-shell">
-      <LessonSidebar course={course} currentSlug={lesson.slug} />
+    <LessonLayout
+      course={course}
+      currentSlug={lesson.slug}
+      headings={headings}
+      related={related}
+    >
+      <LessonVisit courseSlug={course.slug} lessonSlug={lesson.slug} />
 
-      <article className="lesson-main">
-        <LessonVisit courseSlug={course.slug} lessonSlug={lesson.slug} />
-        <header className="lesson-head">
-          <p className="lesson-kicker">
-            <Link href={`/courses/${course.slug}`}>{course.title}</Link> ·
-            Lesson {index + 1} of {course.lessons.length} · {lesson.minutes} min
-          </p>
-          <h1>{lesson.title}</h1>
-          <p>{lesson.summary}</p>
-        </header>
+      <header className="lesson-head">
+        <p className="lesson-kicker">
+          <Link href={`/courses/${course.slug}`}>{course.title}</Link> · Lesson{" "}
+          {index + 1} of {course.lessons.length}
+        </p>
+        <h1>{lesson.title}</h1>
+        <p className="lesson-lead">{lesson.summary}</p>
+        <div className="lesson-meta">
+          <span className="meta-tag">{course.level}</span>
+          <span className="meta-tag">{lesson.minutes} min read</span>
+          <span className="meta-tag">
+            Lesson {index + 1} / {course.lessons.length}
+          </span>
+        </div>
+      </header>
 
-        <Markdown source={body} />
+      {objectives.length > 1 && (
+        <section className="objectives" aria-labelledby="lesson-objectives">
+          <h2 id="lesson-objectives">What you&rsquo;ll learn</h2>
+          <ul>
+            {objectives.map((text) => (
+              <li key={text}>
+                <span className="objectives-check" aria-hidden="true">
+                  ✓
+                </span>
+                {text}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-        <ExerciseHelp courseSlug={course.slug} lessonSlug={lesson.slug} />
+      <Markdown source={body} />
 
-        {furtherReading && (
-          <div className="lesson-further">
-            <Markdown source={furtherReading} />
-          </div>
-        )}
+      <ExerciseHelp courseSlug={course.slug} lessonSlug={lesson.slug} />
 
-        {quiz.length > 0 && <LessonQuiz questions={quiz} />}
+      {furtherReading && (
+        <div className="lesson-further">
+          <Markdown source={furtherReading} />
+        </div>
+      )}
 
-        {!next && (nextCourse || before.length > 0) && (
-          <div className="course-step">
-            {nextCourse && (
-              <Link
-                href={`/courses/${nextCourse.slug}`}
-                className="step-next"
-              >
-                <small>Course finished — the next step</small>
-                <strong>{nextCourse.title} →</strong>
-              </Link>
-            )}
-            {before.length > 0 && (
-              <p className="step-before">
-                Before this course:{" "}
-                {before.map((item, position) => (
-                  <span key={item.slug}>
-                    {position > 0 && ", "}
-                    <Link href={`/courses/${item.slug}`}>{item.title}</Link>
-                  </span>
-                ))}
-              </p>
-            )}
-          </div>
-        )}
+      {quiz.length > 0 && <LessonQuiz questions={quiz} />}
 
-        <footer className="lesson-foot">
-          <div>
-            <LessonComplete courseSlug={course.slug} lessonSlug={lesson.slug} />
-          </div>
+      {!next && (nextCourse || before.length > 0) && (
+        <div className="course-step">
+          {nextCourse && (
+            <Link href={`/courses/${nextCourse.slug}`} className="step-next">
+              <small>Course finished — the next step</small>
+              <strong>{nextCourse.title} →</strong>
+            </Link>
+          )}
+          {before.length > 0 && (
+            <p className="step-before">
+              Before this course:{" "}
+              {before.map((item, position) => (
+                <span key={item.slug}>
+                  {position > 0 && ", "}
+                  <Link href={`/courses/${item.slug}`}>{item.title}</Link>
+                </span>
+              ))}
+            </p>
+          )}
+        </div>
+      )}
 
-          <div className="lesson-nav">
-            {previous ? (
-              <Link href={`/courses/${course.slug}/${previous.slug}`}>
-                <small>← Previous</small>
-                <strong>{previous.title}</strong>
-              </Link>
-            ) : (
-              <Link href={`/courses/${course.slug}`}>
-                <small>← Back</small>
-                <strong>Course overview</strong>
-              </Link>
-            )}
+      <footer className="lesson-foot">
+        <div className="lesson-complete">
+          <LessonComplete courseSlug={course.slug} lessonSlug={lesson.slug} />
+        </div>
 
-            {next ? (
-              <Link
-                href={`/courses/${course.slug}/${next.slug}`}
-                className="next"
-              >
-                <small>Next →</small>
-                <strong>{next.title}</strong>
-              </Link>
-            ) : (
-              <Link href={`/courses/${course.slug}`} className="next">
-                <small>Finished →</small>
-                <strong>Back to the course</strong>
-              </Link>
-            )}
-          </div>
-        </footer>
-      </article>
-    </main>
+        <nav className="lesson-nav" aria-label="Lesson navigation">
+          {previous ? (
+            <Link href={`/courses/${course.slug}/${previous.slug}`}>
+              <small>← Previous lesson</small>
+              <strong>{previous.title}</strong>
+            </Link>
+          ) : (
+            <Link href={`/courses/${course.slug}`}>
+              <small>← Back</small>
+              <strong>Course overview</strong>
+            </Link>
+          )}
+
+          {next ? (
+            <Link
+              href={`/courses/${course.slug}/${next.slug}`}
+              className="next"
+            >
+              <small>Next lesson →</small>
+              <strong>{next.title}</strong>
+            </Link>
+          ) : (
+            <Link href={`/courses/${course.slug}`} className="next">
+              <small>Finished →</small>
+              <strong>Back to the course</strong>
+            </Link>
+          )}
+        </nav>
+      </footer>
+    </LessonLayout>
   );
 }

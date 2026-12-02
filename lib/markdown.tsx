@@ -2,6 +2,8 @@ import React from "react";
 import { CopyButton } from "@/components/CopyButton";
 import { Reveal } from "@/components/Reveal";
 import { RunCode } from "@/components/RunCode";
+import { highlightLine } from "@/lib/highlight";
+import { headingId } from "@/lib/lesson";
 
 const RUNNABLE = new Set(["python", "py", "python3", "javascript", "js"]);
 
@@ -41,9 +43,19 @@ function inline(text: string, keyPrefix = "i"): React.ReactNode[] {
 const BLOCK_START =
   /^(#{1,3}\s|~~~|```|:::\s*answer|>\s?|[-*]\s|\d+\.\s)/;
 
+/** Same id scheme as `lessonHeadings`, so the table of contents can link. */
+function nextHeadingId(text: string, used: Map<string, number>): string {
+  const base = headingId(text) || "section";
+  const seen = used.get(base) ?? 0;
+  used.set(base, seen + 1);
+  return seen ? `${base}-${seen}` : base;
+}
+
 export function Markdown({ source }: { source: string }) {
   const lines = source.replace(/\r\n/g, "\n").trim().split("\n");
   const blocks: React.ReactNode[] = [];
+  const h2Ids = new Map<string, number>();
+  const h3Ids = new Map<string, number>();
   let i = 0;
   let key = 0;
 
@@ -75,17 +87,32 @@ export function Markdown({ source }: { source: string }) {
     }
 
     if (line.startsWith("### ")) {
-      blocks.push(<h3 key={key++}>{inline(line.slice(4))}</h3>);
+      const text = line.slice(4);
+      blocks.push(
+        <h3 key={key++} id={nextHeadingId(text, h3Ids)}>
+          {inline(text)}
+        </h3>,
+      );
       i++;
       continue;
     }
     if (line.startsWith("## ")) {
-      blocks.push(<h2 key={key++}>{inline(line.slice(3))}</h2>);
+      const text = line.slice(3);
+      blocks.push(
+        <h2 key={key++} id={nextHeadingId(text, h2Ids)}>
+          {inline(text)}
+        </h2>,
+      );
       i++;
       continue;
     }
     if (line.startsWith("# ")) {
-      blocks.push(<h2 key={key++}>{inline(line.slice(2))}</h2>);
+      const text = line.slice(2);
+      blocks.push(
+        <h2 key={key++} id={nextHeadingId(text, h2Ids)}>
+          {inline(text)}
+        </h2>,
+      );
       i++;
       continue;
     }
@@ -176,17 +203,30 @@ export function Markdown({ source }: { source: string }) {
 }
 
 function CodeBlock({ lang, code }: { lang: string; code: string }) {
+  const lines = code.split("\n");
+  const numbered = lines.length > 2;
+
   return (
     <div className="code-block">
       <div className="code-head">
-        <span>{lang}</span>
+        <span className="code-lang">{lang}</span>
         <div className="code-actions">
           {RUNNABLE.has(lang) && <RunCode code={code} lang={lang} />}
           <CopyButton text={code} />
         </div>
       </div>
-      <pre>
-        <code>{code}</code>
+      <pre tabIndex={0} role="region" aria-label={`${lang} code example`}>
+        <code>
+          {lines.map((line, index) => (
+            <span
+              key={index}
+              className={numbered ? "code-line numbered" : "code-line"}
+              data-line={numbered ? index + 1 : undefined}
+            >
+              {highlightLine(line, lang)}
+            </span>
+          ))}
+        </code>
       </pre>
     </div>
   );
