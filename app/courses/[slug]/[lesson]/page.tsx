@@ -7,18 +7,12 @@ import { LessonComplete } from "@/components/LessonComplete";
 import { LessonVisit } from "@/components/LessonVisit";
 import { ExerciseHelp } from "@/components/ExerciseHelp";
 import { LessonQuiz } from "@/components/LessonQuiz";
-import { courses, getLesson } from "@/lib/courses";
+import { getLesson } from "@/lib/courses";
 import { getQuiz } from "@/lib/quiz";
 import { nextCourseOf, prerequisitesOf } from "@/lib/sequence";
 
-export function generateStaticParams() {
-  return courses.flatMap((course) =>
-    course.lessons.map((lesson) => ({
-      slug: course.slug,
-      lesson: lesson.slug,
-    })),
-  );
-}
+// See app/page.tsx: prerendered content pages can outlive a deploy in the CDN.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,

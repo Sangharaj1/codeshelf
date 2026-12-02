@@ -15,39 +15,45 @@ function hashString(value: string): number {
   return hash >>> 0;
 }
 
-function seededShuffle<T>(items: T[], seed: number): T[] {
-  const result = items.slice();
-  let state = seed || 1;
-  for (let i = result.length - 1; i > 0; i--) {
-    state = (state * 1664525 + 1013904223) >>> 0;
-    const j = state % (i + 1);
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
+/**
+ * Rotate the correct answer through A–D instead of leaving the authored
+ * index (or a hash) to decide. Within one quiz the counts differ by at most
+ * one, so a reader cannot spot the answer by its position.
+ */
+export function balancedSlot(
+  index: number,
+  count: number,
+  seed: string,
+): number {
+  if (count <= 0) return 0;
+  return (index + (hashString(seed) % count)) % count;
 }
 
 /**
- * Shuffle options and remap the answer index. The seed comes from the
- * question text so server rendering and client re-renders agree, while
- * correct answers still spread across A–D.
+ * Put the correct option at `slot` and keep the other options in their
+ * authored order. The seed offset is stable, so server and client render the
+ * same order.
  */
 export function prepareQuestion(
   question: string,
   options: string[],
   answer: number,
   explanation: string,
+  slot?: number,
 ): QuizQuestion {
-  const order = seededShuffle(
-    options.map((_, index) => index),
-    hashString(question),
-  );
-  const shuffledOptions = order.map((index) => options[index]);
-  const shuffledAnswer = order.indexOf(answer);
+  const correctIndex =
+    answer >= 0 && answer < options.length ? answer : 0;
+  const position =
+    Math.abs(slot ?? hashString(question)) % Math.max(options.length, 1);
+  const correct = options[correctIndex];
+  const distractors = options.filter((_, index) => index !== correctIndex);
+  const arranged = distractors.slice();
+  arranged.splice(position, 0, correct);
 
   return {
     question,
-    options: shuffledOptions,
-    answer: shuffledAnswer >= 0 ? shuffledAnswer : 0,
+    options: arranged,
+    answer: position,
     explanation,
   };
 }
@@ -58,7 +64,7 @@ export function getQuiz(
 ): QuizQuestion[] {
   const rows = quizData[`${courseSlug}/${lessonSlug}`];
   if (!rows) return [];
-  return rows.map((row) => {
+  return rows.map((row, index) => {
     const [question, ...rest] = row.split("|");
     const explanation = rest.pop() ?? "";
     const answer = Number(rest.pop() ?? 0);
@@ -68,6 +74,10 @@ export function getQuiz(
       options,
       Number.isFinite(answer) ? answer : 0,
       explanation,
+      balancedSlot(index, options.length, `${courseSlug}/${lessonSlug}`),
     );
   });
 }
+
+/** Exposed for the build check that verifies every quiz is balanced. */
+export { quizData };

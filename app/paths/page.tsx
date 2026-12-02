@@ -9,6 +9,9 @@ import {
 } from "@/lib/paths";
 import { plural } from "@/lib/text";
 
+// See app/page.tsx: prerendered content pages can outlive a deploy in the CDN.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Learning paths",
   description:

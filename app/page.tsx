@@ -6,6 +6,10 @@ import { categories, courses, courseMinutes, formatDuration, stats } from "@/lib
 import { availableStepCount, paths, toPathView } from "@/lib/paths";
 import { plural } from "@/lib/text";
 
+// Content is data, so render per request. A prerendered page can keep being
+// served from a previous deployment's cache after new content ships.
+export const dynamic = "force-dynamic";
+
 const featuredSlugs = ["python", "javascript", "html-css", "sql", "react", "dsa"];
 
 export default function HomePage() {
@@ -47,11 +51,11 @@ export default function HomePage() {
 
             <div className="hero-stats">
               <div className="hero-stat">
-                <strong>{stats.courses}</strong>
+                <strong data-stat="courses">{stats.courses}</strong>
                 <span>Courses</span>
               </div>
               <div className="hero-stat">
-                <strong>{stats.lessons}</strong>
+                <strong data-stat="lessons">{stats.lessons}</strong>
                 <span>Lessons</span>
               </div>
               <div className="hero-stat">

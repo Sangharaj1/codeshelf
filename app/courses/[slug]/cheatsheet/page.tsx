@@ -3,13 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PrintButton } from "@/components/PrintButton";
 import { Markdown } from "@/lib/markdown";
-import { courses, getCourse } from "@/lib/courses";
+import { getCourse } from "@/lib/courses";
 
-export function generateStaticParams() {
-  return courses
-    .filter((course) => Boolean(course.cheatSheet))
-    .map((course) => ({ slug: course.slug }));
-}
+// See app/page.tsx: prerendered content pages can outlive a deploy in the CDN.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,

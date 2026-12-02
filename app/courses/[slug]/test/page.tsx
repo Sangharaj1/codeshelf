@@ -2,15 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CourseTest } from "@/components/CourseTest";
-import { courses, getCourse } from "@/lib/courses";
-import { prepareQuestion } from "@/lib/quiz";
+import { getCourse } from "@/lib/courses";
+import { balancedSlot, prepareQuestion } from "@/lib/quiz";
 import { plural } from "@/lib/text";
 
-export function generateStaticParams() {
-  return courses
-    .filter((course) => (course.test?.length ?? 0) > 0)
-    .map((course) => ({ slug: course.slug }));
-}
+// See app/page.tsx: prerendered content pages can outlive a deploy in the CDN.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -35,12 +32,13 @@ export default async function CourseTestPage({
   const course = getCourse(slug);
   if (!course?.test?.length) notFound();
 
-  const questions = course.test.map((item) => ({
+  const questions = course.test.map((item, index) => ({
     ...prepareQuestion(
       item.question,
       item.options,
       item.answer,
       item.explanation,
+      balancedSlot(index, item.options.length, course.slug),
     ),
     lesson: item.lesson,
   }));

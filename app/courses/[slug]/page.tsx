@@ -11,9 +11,8 @@ import {
 import { plural } from "@/lib/text";
 import { nextCourseOf, prerequisitesOf } from "@/lib/sequence";
 
-export function generateStaticParams() {
-  return courses.map((course) => ({ slug: course.slug }));
-}
+// See app/page.tsx: prerendered content pages can outlive a deploy in the CDN.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,

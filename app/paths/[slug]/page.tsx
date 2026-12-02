@@ -11,9 +11,8 @@ import {
 } from "@/lib/paths";
 import { plural } from "@/lib/text";
 
-export function generateStaticParams() {
-  return paths.map((path) => ({ slug: path.slug }));
-}
+// See app/page.tsx: prerendered content pages can outlive a deploy in the CDN.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
