@@ -23,6 +23,7 @@ export function CourseCard({ course }: { course: Course }) {
         <span className="dot-sep">·</span>
         <span>{course.category}</span>
       </div>
+      <span className="course-card-cta">Start learning →</span>
     </Link>
   );
 }

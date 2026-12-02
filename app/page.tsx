@@ -11,6 +11,17 @@ import { plural } from "@/lib/text";
 export const dynamic = "force-dynamic";
 
 const featuredSlugs = ["python", "javascript", "html-css", "sql", "react", "dsa"];
+const popularLanguageSlugs = [
+  "python",
+  "java",
+  "javascript",
+  "c",
+  "cpp",
+  "csharp",
+  "php",
+  "ruby",
+  "typescript",
+];
 
 export default function HomePage() {
   const featured = featuredSlugs
@@ -26,16 +37,23 @@ export default function HomePage() {
           <div>
             <span className="eyebrow">Self-paced · Free study material</span>
             <h1>
-              Learn every language.
+              Learn to code.
               <br />
-              <em>At your own pace.</em>
+              <em>Build real skills.</em>
             </h1>
             <p className="hero-lead">
-              A structured library of technical courses — {stats.languages}{" "}
-              programming languages, web development, computer science and
-              databases. Read the notes, run the examples, mark lessons done.
-              No account, no schedule, no fluff.
+              Free programming tutorials, practical examples and interactive
+              exercises to help you become a better developer.
             </p>
+
+            <div className="hero-cta">
+              <Link href="/courses" className="btn btn-primary">
+                Explore courses
+              </Link>
+              <Link href="/courses?level=Beginner" className="btn btn-light">
+                Start learning
+              </Link>
+            </div>
 
             <form className="hero-search" action="/courses" method="get">
               <input
@@ -114,6 +132,45 @@ export default function HomePage() {
           }))}
         />
       </div>
+
+      <section className="section tight">
+        <div className="shell">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">Popular languages</span>
+              <h2>Pick a language and start writing</h2>
+            </div>
+            <Link
+              href="/courses?category=Programming+Languages"
+              className="btn btn-ghost btn-sm"
+            >
+              All {plural(stats.languages, "language")}
+            </Link>
+          </div>
+
+          <div className="lang-grid">
+            {popularLanguageSlugs.map((slug) => {
+              const course = courses.find((item) => item.slug === slug);
+              if (!course) return null;
+              return (
+                <Link
+                  key={course.slug}
+                  href={`/courses/${course.slug}`}
+                  className="lang-card"
+                >
+                  <span className="lang-glyph" aria-hidden="true">
+                    {course.glyph}
+                  </span>
+                  <span>
+                    <strong>{course.title}</strong>
+                    <small>{plural(course.lessons.length, "lesson")}</small>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       <section className="section">
         <div className="shell">

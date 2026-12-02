@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Course, Level } from "@/lib/types";
-import { categories, levels } from "@/lib/courses";
+import { categories, courseMinutes, levels } from "@/lib/courses";
 import { plural } from "@/lib/text";
 import { CourseCard } from "@/components/CourseCard";
 
@@ -20,6 +20,7 @@ export function Catalog({
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState(initialCategory);
   const [level, setLevel] = useState(initialLevel);
+  const [sort, setSort] = useState<"popular" | "duration" | "name">("popular");
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -46,6 +47,18 @@ export function Catalog({
     });
   }, [courses, query, category, level]);
 
+  const visible = useMemo(() => {
+    const list = [...filtered];
+    if (sort === "name") {
+      list.sort((a, b) => a.title.localeCompare(b.title));
+    } else if (sort === "duration") {
+      list.sort((a, b) => courseMinutes(a) - courseMinutes(b));
+    } else {
+      list.sort((a, b) => b.lessons.length - a.lessons.length);
+    }
+    return list;
+  }, [filtered, sort]);
+
   return (
     <div>
       <div className="catalog-bar">
@@ -58,6 +71,20 @@ export function Catalog({
             aria-label="Search courses"
           />
         </div>
+        <label className="catalog-sort">
+          <span>Sort</span>
+          <select
+            value={sort}
+            onChange={(event) =>
+              setSort(event.target.value as "popular" | "duration" | "name")
+            }
+            aria-label="Sort courses"
+          >
+            <option value="popular">Most lessons</option>
+            <option value="duration">Shortest first</option>
+            <option value="name">Name A–Z</option>
+          </select>
+        </label>
         <div className="chip-row" role="group" aria-label="Filter by category">
           <button
             type="button"
@@ -139,7 +166,7 @@ export function Catalog({
         </div>
       ) : (
         <div className="grid-cards" style={{ marginTop: 16 }}>
-          {filtered.map((course) => (
+          {visible.map((course) => (
             <CourseCard key={course.slug} course={course} />
           ))}
         </div>
