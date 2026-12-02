@@ -4,11 +4,13 @@ export type ExerciseHelpEntry = { hint: string; solution: string };
 import { dsaIntermediateHelp } from "./practice-data-dsa-intermediate";
 import { dsaAdvancedHelp } from "./practice-data-dsa-advanced";
 import { pythonHelp } from "./practice-data-python";
+import { pythonIntermediateHelp } from "./practice-data-python-intermediate";
 
 export const exerciseHelpData: Record<string, ExerciseHelpEntry> = {
   ...dsaIntermediateHelp,
   ...dsaAdvancedHelp,
   ...pythonHelp,
+  ...pythonIntermediateHelp,
   "c/compilation": {
     hint: "Build with warnings first, then look at the preprocessor output: every line beginning with `#` came from a header.",
     solution:

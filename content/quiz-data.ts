@@ -5,11 +5,13 @@
 import { dsaIntermediateQuiz } from "./quiz-data-dsa-intermediate";
 import { dsaAdvancedQuiz } from "./quiz-data-dsa-advanced";
 import { pythonQuiz } from "./quiz-data-python";
+import { pythonIntermediateQuiz } from "./quiz-data-python-intermediate";
 
 export const quizData: Record<string, string[]> = {
   ...dsaIntermediateQuiz,
   ...dsaAdvancedQuiz,
   ...pythonQuiz,
+  ...pythonIntermediateQuiz,
   "c/compilation": [
     "Which gcc flag turns warnings into build failures?|-Wall|-Werror|-O2|-g|1|`-Werror` promotes every warning to an error, so the build stops instead of shipping suspicious code.",
     "Which stage turns object files into an executable?|Preprocessing|Compiling|Assembling|Linking|3|The linker resolves symbols between object files and libraries and produces the final binary.",

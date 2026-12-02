@@ -1,6 +1,7 @@
 import type { Category, Course, Level } from "./types";
 
 import { python } from "@/content/python";
+import { pythonIntermediate } from "@/content/python-intermediate";
 import { javascript } from "@/content/javascript";
 import { typescript } from "@/content/typescript";
 import { java } from "@/content/java";
@@ -36,6 +37,7 @@ import { projects } from "@/content/projects";
 
 export const courses: Course[] = [
   python,
+  pythonIntermediate,
   javascript,
   typescript,
   java,
