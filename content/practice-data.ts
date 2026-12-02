@@ -3,10 +3,12 @@ export type ExerciseHelpEntry = { hint: string; solution: string };
 /** Keyed by `${courseSlug}/${lessonSlug}`. */
 import { dsaIntermediateHelp } from "./practice-data-dsa-intermediate";
 import { dsaAdvancedHelp } from "./practice-data-dsa-advanced";
+import { pythonHelp } from "./practice-data-python";
 
 export const exerciseHelpData: Record<string, ExerciseHelpEntry> = {
   ...dsaIntermediateHelp,
   ...dsaAdvancedHelp,
+  ...pythonHelp,
   "c/compilation": {
     hint: "Build with warnings first, then look at the preprocessor output: every line beginning with `#` came from a header.",
     solution:
@@ -639,31 +641,6 @@ Both reports are O(n) in the number of attempts. The weakest pattern is the one 
     hint: "Add `autoload.psr-4` to `composer.json`, run `composer dump-autoload`, and front every request through `public/index.php`.",
     solution:
       "~~~json\n{\n  \"autoload\": {\n    \"psr-4\": { \"App\\\\\": \"src/\" }\n  }\n}\n~~~\n~~~php\n<?php\n// public/index.php\nrequire __DIR__ . '/../vendor/autoload.php';\n\n$controller = new App\\Http\\NoteController();\n$controller->index();\n~~~\nOne entry point means one place to bootstrap config, error handling and routing.",
-  },
-  "python/getting-started": {
-    hint: "`python3 -m venv .venv` then activate; guard the prompt with `if __name__ == \"__main__\":` so importing the module stays silent.",
-    solution:
-      "~~~bash\npython3 -m venv .venv\nsource .venv/bin/activate\nwhich python           # .../project/.venv/bin/python\n~~~\n~~~python\n# greet.py\ndef greet(name: str) -> str:\n    return f\"Hello, {name}!\"\n\nif __name__ == \"__main__\":\n    print(greet(input(\"Name: \")))\n~~~\n~~~python\n# app.py\nimport greet\nprint(\"imported without prompting\")\n~~~\nThe guard is false during an import, so only direct execution runs the prompt.",
-  },
-  "python/values-and-types": {
-    hint: "`strip()` the whitespace, `split(':')` on the colon, then `int()` the second part.",
-    solution:
-      "~~~python\nraw = \"  item: 42 \"\nnumber = int(raw.strip().split(\":\")[1])\nprint(number, type(number))   # 42 <class 'int'>\n~~~\nChaining the calls works because each one returns a new string; nothing is mutated in place.",
-  },
-  "python/control-flow-and-functions": {
-    hint: "Split on whitespace once, count characters with `len(text)`, and use `max(words, key=len)` with a guard for empty input.",
-    solution:
-      "~~~python\ndef summarise(text: str) -> dict:\n    words = text.split()\n    if not words:\n        return {\"words\": 0, \"chars\": len(text), \"longest\": \"\"}\n    return {\n        \"words\": len(words),\n        \"chars\": len(text),\n        \"longest\": max(words, key=len),\n    }\n\nprint(summarise(\"the quick brown fox\"))\nprint(summarise(\"\"))\n~~~\nReturning early for empty input avoids `ValueError` from `max()`.",
-  },
-  "python/collections-and-comprehensions": {
-    hint: "Accumulate totals in a `defaultdict(int)`, then `max(totals, key=totals.get)`.",
-    solution:
-      "~~~python\nfrom collections import defaultdict\n\norders = [{\"customer\": \"ada\", \"total\": 42}, {\"customer\": \"ada\", \"total\": 8}, {\"customer\": \"grace\", \"total\": 30}]\n\ntotals = defaultdict(int)\nfor order in orders:\n    totals[order[\"customer\"]] += order[\"total\"]\n\ntop = max(totals, key=totals.get)\nprint(totals, \"top:\", top)\n~~~\n`defaultdict` removes the `if key not in dict` dance and keeps the loop linear.",
-  },
-  "python/files-errors-and-modules": {
-    hint: "Use `csv.reader` with `enumerate(..., start=1)` so the line number in the message is the file's line number.",
-    solution:
-      "~~~python\nimport csv\n\nwith open(\"people.csv\", newline=\"\", encoding=\"utf-8\") as src, \\\n     open(\"clean.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as out:\n    reader = csv.reader(src)\n    writer = csv.writer(out)\n    writer.writerow([\"name\", \"email\"])\n    for line_no, row in enumerate(reader, start=1):\n        if len(row) < 2 or not row[1].strip():\n            print(f\"line {line_no}: missing email\")\n            continue\n        writer.writerow([row[0].strip(), row[1].strip()])\n~~~\nBoth files close on exit from the `with` block, including when a row raises.",
   },
   "react/components-and-jsx": {
     hint: "`Tag` takes `label` and optional `onRemove`; `TagList` maps labels and uses the label itself as the key.",

@@ -4,10 +4,12 @@
  */
 import { dsaIntermediateQuiz } from "./quiz-data-dsa-intermediate";
 import { dsaAdvancedQuiz } from "./quiz-data-dsa-advanced";
+import { pythonQuiz } from "./quiz-data-python";
 
 export const quizData: Record<string, string[]> = {
   ...dsaIntermediateQuiz,
   ...dsaAdvancedQuiz,
+  ...pythonQuiz,
   "c/compilation": [
     "Which gcc flag turns warnings into build failures?|-Wall|-Werror|-O2|-g|1|`-Werror` promotes every warning to an error, so the build stops instead of shipping suspicious code.",
     "Which stage turns object files into an executable?|Preprocessing|Compiling|Assembling|Linking|3|The linker resolves symbols between object files and libraries and produces the final binary.",
@@ -322,31 +324,6 @@ export const quizData: Record<string, string[]> = {
     "Which composer key maps namespaces to folders?|autoload.psr-4|require|scripts|config|0|PSR-4 maps a namespace prefix to a directory, so class names resolve to files.",
     "Why route every request through public/index.php?|It is faster|One entry point bootstraps config, errors and routing|PHP requires it|It hides files|1|A front controller keeps setup in one place and the web root clean.",
     "Which command regenerates the autoloader?|composer install only|composer dump-autoload|composer update only|php -l|1|`dump-autoload` rewrites the class map without touching dependencies.",
-  ],
-  "python/getting-started": [
-    "Which command creates a virtual environment?|python -m venv .venv|pip install venv|python venv new|virtualenv --create|0|`venv` ships with Python 3, so no extra install is needed.",
-    "What does `if __name__ == \"__main__\":` guard?|Imports|Code that should run only when the file is executed directly|Exceptions|Functions|1|On import `__name__` is the module name, so the block is skipped.",
-    "What does `pip freeze > requirements.txt` record?|Installed package versions|Python version only|Your code|Virtualenv path|0|It pins exact versions so another machine installs the same set.",
-  ],
-  "python/values-and-types": [
-    "What does `7 // 2` return?|3.5|3|4|1|1|`//` is floor division, so it drops the remainder.",
-    "Which value is falsy?|'0'|[]|'False'|1|1|Empty containers, `0`, `None` and empty strings are falsy; the string `'0'` is truthy.",
-    "What does `lang[::-1]` do to a string?|Sorts it|Reverses it|Removes characters|Raises an error|1|A step of -1 walks the slice backwards.",
-  ],
-  "python/control-flow-and-functions": [
-    "Why avoid `def f(items=[])`?|It is invalid syntax|The default list is created once and shared between calls|Lists cannot be defaults|It copies the list|1|Mutable defaults persist, so appends leak across calls; use `None` and build inside.",
-    "What does a function return without a `return` statement?|0|None|An error|The last expression|1|Python implicitly returns `None`.",
-    "What is the asterisk in `def area(w, h=1.0, *, label=None)` for?|Multiplication|Parameters after it are keyword-only|It unpacks a list|It marks a docstring|1|Keyword-only parameters force readable call sites.",
-  ],
-  "python/collections-and-comprehensions": [
-    "Which container guarantees uniqueness?|list|tuple|set|dict values|2|Sets reject duplicates; `dict.fromkeys` also deduplicates while keeping order.",
-    "What does `dict.get('age', 0)` do?|Raises KeyError|Returns the default when the key is missing|Deletes the key|Adds the key|1|`get` avoids a KeyError for optional keys.",
-    "When does a comprehension stop being readable?|Never|With nested loops and several filters|With one condition|When it builds a list|1|If it needs more than one line, a loop is clearer.",
-  ],
-  "python/files-errors-and-modules": [
-    "Why open files with `with`?|It is shorter|The file closes even if an exception is raised|It reads faster|It encodes automatically|1|The context manager guarantees `close()` on exit.",
-    "Which block runs when no exception occurred?|except|else|finally|raise|1|`else` runs after a successful `try`, keeping success-only code separate.",
-    "What makes a directory a package?|A README|An `__init__.py` file (or namespace packaging)|A main.py|A setup.cfg|1|The package marker tells Python to treat the folder as importable.",
   ],
   "react/components-and-jsx": [
     "Why does a list need `key`?|For CSS|React matches elements between renders by key|It sorts the list|It is required by JSX|1|Stable keys let React update the right nodes instead of recreating them.",
