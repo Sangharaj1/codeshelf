@@ -44,7 +44,7 @@ export default async function CheatSheetPage({
             sheet
           </p>
           <h1>{course.title} cheat sheet</h1>
-          <p>{course.description}</p>
+          <p>{course.cheatSheetIntro ?? course.blurb}</p>
         </div>
         <PrintButton />
       </header>

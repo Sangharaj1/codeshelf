@@ -150,6 +150,12 @@ export const paths: LearningPath[] = [
         courses: ["dsa-intermediate"],
       },
       {
+        title: "DSA — advanced patterns",
+        detail:
+          "Backtracking, greedy, dynamic programming, tries, union-find and weighted graphs — the patterns that separate a working answer from a fast one.",
+        courses: ["dsa-advanced"],
+      },
+      {
         title: "OOP concepts",
         detail:
           "Classes, inheritance, composition, interfaces and the SOLID questions that follow the coding round.",

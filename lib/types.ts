@@ -41,4 +41,6 @@ export interface Course {
   test?: CourseTestQuestion[];
   /** One-page printable revision sheet, rendered as markdown. */
   cheatSheet?: string;
+  /** One-line introduction printed above a cheat sheet. */
+  cheatSheetIntro?: string;
 }

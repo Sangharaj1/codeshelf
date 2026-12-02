@@ -2,9 +2,11 @@ export type ExerciseHelpEntry = { hint: string; solution: string };
 
 /** Keyed by `${courseSlug}/${lessonSlug}`. */
 import { dsaIntermediateHelp } from "./practice-data-dsa-intermediate";
+import { dsaAdvancedHelp } from "./practice-data-dsa-advanced";
 
 export const exerciseHelpData: Record<string, ExerciseHelpEntry> = {
   ...dsaIntermediateHelp,
+  ...dsaAdvancedHelp,
   "c/compilation": {
     hint: "Build with warnings first, then look at the preprocessor output: every line beginning with `#` came from a header.",
     solution:
@@ -240,7 +242,35 @@ print(count_occurrences(nums, 2))   # 3
 print(first_last([7, 7, 7], 7))     # [0, 2]
 print(first_last([], 1))            # [-1, -1]
 ~~~
-The two bisect calls are each O(log n). When the lower and upper bounds are equal, the value is absent, so the range is empty and the answer is [-1, -1]. The count is simply the width of that range.`,
+The two bisect calls are each O(log n). When the lower and upper bounds are equal, the value is absent, so the range is empty and the answer is [-1, -1]. The count is simply the width of that range.
+
+A second version writes the lower bound by hand, without importing bisect:
+
+~~~python
+def lower_bound(nums, target):
+    left, right = 0, len(nums)
+    while left < right:
+        mid = (left + right) // 2
+        if nums[mid] < target:
+            left = mid + 1
+        else:
+            right = mid
+    return left
+
+def first_last_by_hand(nums, target):
+    left = lower_bound(nums, target)
+    right = lower_bound(nums, target + 1)
+    if left == right:
+        return [-1, -1]
+    return [left, right - 1]
+
+nums = [1, 2, 2, 2, 3]
+print(first_last_by_hand(nums, 2))          # [1, 3]
+print(first_last_by_hand(nums, 5))          # [-1, -1]
+print(first_last_by_hand([7, 7, 7], 7))     # [0, 2]
+~~~
+
+The half-open range and right = mid keep the search correct when the value is absent. lower_bound(nums, target + 1) is the first index after the last target, so the width of the range is the count. That shortcut needs integer data; for strings or floats compare with a strict predicate instead.`,
   },
   "dsa/sorting": {
     hint: "Return a key tuple (age, name) so Python compares age first and breaks ties alphabetically. For merge sort, reuse the merge step and test against sorted on random data.",

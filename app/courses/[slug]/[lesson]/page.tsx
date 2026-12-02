@@ -35,6 +35,17 @@ export async function generateMetadata({
   };
 }
 
+/** Keep the docs links for after the exercise solution, where readers need them. */
+function splitFurtherReading(content: string) {
+  const marker = "\n## Further reading";
+  const index = content.lastIndexOf(marker);
+  if (index === -1) return { body: content, furtherReading: "" };
+  return {
+    body: content.slice(0, index),
+    furtherReading: content.slice(index + 1),
+  };
+}
+
 export default async function LessonPage({
   params,
 }: {
@@ -51,6 +62,7 @@ export default async function LessonPage({
   const quiz = getQuiz(course.slug, lesson.slug);
   const nextCourse = nextCourseOf(course.slug);
   const before = prerequisitesOf(course.slug);
+  const { body, furtherReading } = splitFurtherReading(lesson.content);
 
   return (
     <main className="shell lesson-shell">
@@ -67,9 +79,15 @@ export default async function LessonPage({
           <p>{lesson.summary}</p>
         </header>
 
-        <Markdown source={lesson.content} />
+        <Markdown source={body} />
 
         <ExerciseHelp courseSlug={course.slug} lessonSlug={lesson.slug} />
+
+        {furtherReading && (
+          <div className="lesson-further">
+            <Markdown source={furtherReading} />
+          </div>
+        )}
 
         {quiz.length > 0 && <LessonQuiz questions={quiz} />}
 

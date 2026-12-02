@@ -10,6 +10,8 @@ export const dsa: Course = {
     "Big-O, arrays, strings, recursion, searching and sorting — the foundation every coding interview assumes.",
   description:
     "The first of three DSA levels. Start with complexity and arrays, add strings, recursion and the number patterns that show up in warm-up questions, then implement searching and sorting from scratch. Finish with hash maps, stacks, trees and graphs, and a 15-problem practice project you can work through in a month.",
+  cheatSheetIntro:
+    "Every formula, bound and Python snippet from DSA Beginner on one printable page.",
   audience:
     "Complete beginners who know basic Python — variables, loops, functions and lists — and want a structured route into coding interviews. No maths beyond school arithmetic is assumed.",
   tags: ["algorithms", "interviews", "complexity", "problem-solving", "python"],
@@ -1924,7 +1926,7 @@ nums[i:j]               # copy, O(j-i)
 text[::-1]              # reversed copy, O(n)
 ~~~
 
-- Two pointers need sorted data. Window: grow right, shrink left with a \`while\`; both pointers only move forward.
+- Opposite-end pair-sum needs sorted data; same-direction pointers do not. Window: grow right, shrink left with a \`while\`; both pointers only move forward.
 - Strings are immutable; compare with \`==\`, not \`is\`.
 - Palindrome: compare ends and move inwards. Anagram: count with \`Counter\` (O(n)) or sort both (O(n log n)).
 

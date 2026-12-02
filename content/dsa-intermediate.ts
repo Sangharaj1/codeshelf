@@ -10,6 +10,8 @@ export const dsaIntermediate: Course = {
     "Prefix sums, windows, monotonic stacks, linked lists, trees, heaps and graph traversal — the patterns behind most interview rounds.",
   description:
     "The second of three DSA levels. Build on the beginner course with prefix sums and difference arrays, deeper sliding windows, monotonic stacks and deques, linked lists, binary trees and search trees, heaps, graph representations and BFS/DFS. It closes with an 18-problem practice set covering the patterns interviewers expect at this level.",
+  cheatSheetIntro:
+    "Every pattern, template and complexity bound from DSA Intermediate on one printable page.",
   audience:
     "Learners who have finished DSA Beginner or already know arrays, strings, recursion, sorting and basic graph traversal, and are preparing for internship or entry-level coding rounds.",
   tags: ["algorithms", "interviews", "trees", "graphs", "python"],
