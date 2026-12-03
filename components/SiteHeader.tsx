@@ -8,6 +8,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 const links = [
   { href: "/paths", label: "Paths" },
   { href: "/courses", label: "Courses" },
+  { href: "/practice", label: "Practice" },
   { href: "/courses?category=Programming+Languages", label: "Languages" },
   { href: "/courses?category=Web+Development", label: "Web" },
   { href: "/courses?category=Computer+Science", label: "CS" },

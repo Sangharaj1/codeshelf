@@ -104,6 +104,40 @@ ${safeJs}
 </html>`;
 }
 
+/**
+ * Builds a document from a complete page (an exercise starter) and optionally
+ * appends a harness script to it. A fragment is wrapped in a minimal document.
+ * Used for previews and for DOM assertions, never with `allow-same-origin`.
+ */
+export function buildTestDocument({
+  html,
+  script = "",
+}: {
+  html: string;
+  script?: string;
+}): string {
+  const safeScript = script.replace(/<\/script/gi, "<\\/script");
+  const tag = safeScript ? `<script>${safeScript}</script>` : "";
+  const isDocument = /<html[\s>]/i.test(html) || /<!doctype/i.test(html);
+
+  if (isDocument) {
+    if (/<\/body>/i.test(html)) return html.replace(/<\/body>/i, `${tag}</body>`);
+    return `${html}${tag}`;
+  }
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+</head>
+<body>
+${html}
+${tag}
+</body>
+</html>`;
+}
+
 export function isSandboxMessage(value: unknown): value is SandboxMessage {
   if (!value || typeof value !== "object") return false;
   const message = value as Partial<SandboxMessage>;
