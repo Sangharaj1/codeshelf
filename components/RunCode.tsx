@@ -1,102 +1,88 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { runPython } from "@/lib/pyodide";
+import { buildSandboxDocument, isSandboxMessage } from "@/lib/sandbox";
 
-const PYODIDE_DIR = "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/";
-
-type Pyodide = {
-  runPythonAsync: (code: string) => Promise<unknown>;
-  loadPackagesFromImports?: (code: string) => Promise<void>;
-  setStdout: (options: { batched: (text: string) => void }) => void;
-  setStderr: (options: { batched: (text: string) => void }) => void;
-};
-
-let runtime: Promise<Pyodide> | null = null;
-
-function loadPyodide(): Promise<Pyodide> {
-  if (runtime) return runtime;
-  runtime = (async () => {
-    const globalScope = window as unknown as {
-      loadPyodide?: (options: { indexURL: string }) => Promise<Pyodide>;
-    };
-    if (!globalScope.loadPyodide) {
-      await new Promise<void>((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = `${PYODIDE_DIR}pyodide.js`;
-        script.onload = () => resolve();
-        script.onerror = () =>
-          reject(new Error("Could not download the Python runtime."));
-        document.head.appendChild(script);
-      });
-    }
-    if (!globalScope.loadPyodide) {
-      throw new Error("The Python runtime did not initialise.");
-    }
-    return globalScope.loadPyodide({ indexURL: PYODIDE_DIR });
-  })();
-  return runtime;
-}
-
+/**
+ * The inline runner on lesson code blocks. JavaScript goes through the same
+ * sandboxed document as the playground instead of `new Function` on this page,
+ * and Python runs in the Pyodide worker so a loop cannot freeze the lesson.
+ */
 export function RunCode({ code, lang }: { code: string; lang: string }) {
+  const isPython = lang === "python" || lang === "py" || lang === "python3";
   const [output, setOutput] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [doc, setDoc] = useState<string | null>(null);
+  const [runId, setRunId] = useState(0);
 
-  const isPython = lang === "python" || lang === "py" || lang === "python3";
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const linesRef = useRef<string[]>([]);
+  const finishTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      const frame = frameRef.current;
+      if (!frame || event.source !== frame.contentWindow) return;
+      if (!isSandboxMessage(event.data)) return;
+      const mark =
+        event.data.level === "error"
+          ? "✕ "
+          : event.data.level === "warn"
+            ? "! "
+            : "";
+      linesRef.current.push(mark + event.data.text);
+      setOutput(linesRef.current.join("\n"));
+    };
+    window.addEventListener("message", onMessage);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      if (finishTimer.current) clearTimeout(finishTimer.current);
+    };
+  }, []);
+
+  const finishJavaScript = () => {
+    if (finishTimer.current) clearTimeout(finishTimer.current);
+    // Console output arrives just after the document loads.
+    finishTimer.current = setTimeout(() => {
+      setBusy(false);
+      if (linesRef.current.length === 0) setOutput("(no output)");
+    }, 400);
+  };
 
   const run = async () => {
     setBusy(true);
+    linesRef.current = [];
     setOutput(null);
-    try {
-      if (isPython) {
-        setOutput("Starting Python… the first run downloads the interpreter.");
-        const pyodide = await loadPyodide();
-        let printed = "";
-        pyodide.setStdout({ batched: (text) => (printed += `${text}\n`) });
-        pyodide.setStderr({ batched: (text) => (printed += `${text}\n`) });
-        let result: unknown;
-        try {
-          // numpy, pandas and friends live in Pyodide's package index, not in
-          // the default interpreter, so fetch whatever the snippet imports.
-          if (pyodide.loadPackagesFromImports) {
-            setOutput(printed + "Loading packages for this example…");
-            await pyodide.loadPackagesFromImports(code);
-          }
-          result = await pyodide.runPythonAsync(code);
-        } catch (error) {
-          printed +=
-            error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-        }
-        if (result !== undefined && result !== null) {
-          printed += `${String(result)}\n`;
-        }
-        setOutput(printed.trimEnd() || "(no output)");
-      } else {
-        const logs: string[] = [];
-        const original = console.log;
-        console.log = (...args: unknown[]) => {
-          logs.push(
-            args
-              .map((arg) =>
-                typeof arg === "string" ? arg : JSON.stringify(arg) ?? String(arg),
-              )
-              .join(" "),
-          );
-        };
-        try {
-          const value = new Function(code)();
-          if (value !== undefined) logs.push(String(value));
-        } catch (error) {
-          logs.push(
-            error instanceof Error ? `${error.name}: ${error.message}` : String(error),
-          );
-        } finally {
-          console.log = original;
-        }
-        setOutput(logs.join("\n") || "(no output)");
+
+    if (isPython) {
+      setOutput("Starting Python… the first run downloads the interpreter.");
+      try {
+        const result = await runPython(code, {
+          onStatus: (text) => setOutput(text),
+        });
+        const text = [
+          result.stdout.trimEnd(),
+          result.stderr.trimEnd(),
+          result.stopped === "timeout"
+            ? "Stopped after 20 seconds. Check for an endless loop."
+            : result.stopped === "user"
+              ? "Stopped."
+              : "",
+        ]
+          .filter(Boolean)
+          .join("\n");
+        setOutput(text || "(no output)");
+      } catch (error) {
+        setOutput(error instanceof Error ? error.message : String(error));
+      } finally {
+        setBusy(false);
       }
-    } finally {
-      setBusy(false);
+      return;
     }
+
+    setDoc(buildSandboxDocument({ html: "", css: "", js: code }));
+    setRunId((value) => value + 1);
   };
 
   return (
@@ -106,10 +92,25 @@ export function RunCode({ code, lang }: { code: string; lang: string }) {
         className="run-btn"
         onClick={() => void run()}
         disabled={busy}
-        aria-label={isPython ? "Run this Python example" : "Run this JavaScript example"}
+        aria-label={
+          isPython ? "Run this Python example" : "Run this JavaScript example"
+        }
       >
         {busy ? "Running…" : "▶ Run"}
       </button>
+
+      {doc && (
+        <iframe
+          key={runId}
+          ref={frameRef}
+          className="run-frame"
+          title="Sandboxed code output"
+          sandbox="allow-scripts allow-modals"
+          srcDoc={doc}
+          onLoad={finishJavaScript}
+        />
+      )}
+
       {output !== null && (
         <pre className="run-output" aria-live="polite">
           {output}

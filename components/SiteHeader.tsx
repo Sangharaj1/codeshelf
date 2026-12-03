@@ -11,6 +11,7 @@ const links = [
   { href: "/courses?category=Programming+Languages", label: "Languages" },
   { href: "/courses?category=Web+Development", label: "Web" },
   { href: "/courses?category=Computer+Science", label: "CS" },
+  { href: "/playground", label: "Playground" },
 ];
 
 export function SiteHeader() {

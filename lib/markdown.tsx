@@ -2,6 +2,7 @@ import React from "react";
 import { CopyButton } from "@/components/CopyButton";
 import { Reveal } from "@/components/Reveal";
 import { RunCode } from "@/components/RunCode";
+import { TryItLink } from "@/components/TryItLink";
 import { highlightLine } from "@/lib/highlight";
 import { headingId } from "@/lib/lesson";
 
@@ -211,6 +212,7 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
       <div className="code-head">
         <span className="code-lang">{lang}</span>
         <div className="code-actions">
+          <TryItLink lang={lang} code={code} />
           {RUNNABLE.has(lang) && <RunCode code={code} lang={lang} />}
           <CopyButton text={code} />
         </div>
